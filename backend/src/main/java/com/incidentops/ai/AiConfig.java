@@ -3,6 +3,7 @@ package com.incidentops.ai;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.incidentops.knowledge.EmbeddingClient;
 import com.incidentops.knowledge.HashingEmbeddingClient;
+import com.incidentops.knowledge.OllamaEmbeddingClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,9 +11,20 @@ import java.time.Duration;
 
 @Configuration
 public class AiConfig {
-    /** Dimension must match vector(64) in db/postgres/V12__knowledge_pgvector.sql. */
-    @Bean EmbeddingClient embeddingClient(@Value("${app.knowledge.embedding-dimension:64}") int dimension) {
-        return new HashingEmbeddingClient(dimension);
+    /**
+     * hashing: local word overlap, 64 numbers, column vector(64) from V12. ollama: learned model, 768 numbers, column vector(768) from V13.
+     * An unknown name stops the start-up, so a typing mistake can never select the wrong vectors quietly.
+     */
+    @Bean EmbeddingClient embeddingClient(@Value("${app.knowledge.embedding-provider:hashing}") String provider,
+                                          @Value("${app.knowledge.embedding-dimension:64}") int hashingDimension,
+                                          @Value("${app.knowledge.ollama.base-url:http://localhost:11434}") String baseUrl,
+                                          @Value("${app.knowledge.ollama.model:nomic-embed-text}") String model,
+                                          @Value("${app.knowledge.ollama.timeout-ms:60000}") long timeoutMs) {
+        return switch (provider.toLowerCase(java.util.Locale.ROOT)) {
+            case "hashing" -> new HashingEmbeddingClient(hashingDimension);
+            case "ollama" -> new OllamaEmbeddingClient(baseUrl, model, 768, Duration.ofMillis(timeoutMs));
+            default -> throw new IllegalStateException("Unknown embedding provider: " + provider);
+        };
     }
 
     @Bean AiModelClient aiModelClient(@Value("${app.ai.provider:none}") String provider,

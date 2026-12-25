@@ -93,8 +93,24 @@ app:
       base-url: ${AI_HTTP_BASE_URL:}
       api-key: ${AI_HTTP_API_KEY:}
       model: ${AI_HTTP_MODEL:}
+    anthropic:
+      base-url: ${AI_ANTHROPIC_BASE_URL:https://api.anthropic.com}
+      api-key: ${AI_ANTHROPIC_API_KEY:}
+      model: ${AI_ANTHROPIC_MODEL:}
+      effort: ${AI_ANTHROPIC_EFFORT:}
+      max-tokens: ${AI_ANTHROPIC_MAX_TOKENS:8000}
   knowledge:
+    # hashing = local word overlap (tests, offline). ollama = learned embeddings from a local Ollama server.
+    embedding-provider: ${EMBEDDING_PROVIDER:hashing}
     embedding-dimension: 64
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+      timeout-ms: ${OLLAMA_TIMEOUT_MS:60000}
+    reembed-on-start: ${KNOWLEDGE_REEMBED_ON_START:false}
+    chunk-max-chars: ${KNOWLEDGE_CHUNK_MAX_CHARS:800}
+    chunk-overlap-chars: ${KNOWLEDGE_CHUNK_OVERLAP_CHARS:100}
+    hybrid-keyword-weight: ${KNOWLEDGE_HYBRID_KEYWORD_WEIGHT:0.4}
   notifications:
     delivery-enabled: ${NOTIFICATION_DELIVERY_ENABLED:true}
   events:
