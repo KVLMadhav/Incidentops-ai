@@ -1,0 +1,665 @@
+{
+ "kind": "investigation",
+ "date": "2026-12-25T07:49:35Z",
+ "commit": "255d50ce93a1284b1ae41813d9aee97f9caa288c",
+ "cases": "starter",
+ "casesDigest": "df38c755527a",
+ "machine": {
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cores": 4,
+  "ramGiB": 15.6,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "where": "GitHub Actions runner (ubuntu-latest)"
+ },
+ "config": {
+  "enabled": true,
+  "provider": "fake",
+  "model": "fake-deterministic-v1",
+  "fakeProvider": true,
+  "embeddingModel": "local-hashing-v1",
+  "embeddingDimension": 64,
+  "chunkMaxChars": 800,
+  "hybridKeywordWeight": 0.4
+ },
+ "metrics": {
+  "n": 25,
+  "fakeProvider": true,
+  "schemaValid": 1.0,
+  "schemaAndCitationValid": 1.0,
+  "correctRefusal": "0/5",
+  "wrongRefusal": "0/20",
+  "expectedRunbookRetrieved": "20/20",
+  "correctCause": "PENDING: grade the CSV by hand, then run evals/grade.py",
+  "modelLatencyMsP50": 0,
+  "modelLatencyMsP95": 0,
+  "inputTokens": null,
+  "outputTokens": null
+ },
+ "incidents": [
+  {
+   "id": "i01",
+   "expected": "Database connections are leaked or held open, so the pool is exhausted",
+   "expectedRunbook": "db-connection-pool",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'db-connection-pool' may apply",
+    "Condition described in 'db-connection-pool' may apply",
+    "Condition described in 'db-connection-pool' may apply"
+   ],
+   "retrieved": [
+    "db-connection-pool#Symptoms",
+    "db-connection-pool#Diagnosis",
+    "db-connection-pool#Database connection pool exhausted",
+    "replication-lag#Symptoms",
+    "disk-full#Symptoms"
+   ],
+   "apiSeconds": 0.073,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i02",
+   "expected": "A transaction stays open during a remote call and exhausts the pool",
+   "expectedRunbook": "db-connection-pool",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'db-connection-pool' may apply",
+    "Condition described in 'db-connection-pool' may apply",
+    "Condition described in 'db-connection-pool' may apply"
+   ],
+   "retrieved": [
+    "db-connection-pool#Mitigation",
+    "db-connection-pool#Diagnosis",
+    "db-connection-pool#Prevention",
+    "db-connection-pool#Database connection pool exhausted",
+    "thread-pool-saturated#Mitigation"
+   ],
+   "apiSeconds": 0.039,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i03",
+   "expected": "A poison message blocks one partition",
+   "expectedRunbook": "kafka-consumer-lag",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'kafka-consumer-lag' may apply",
+    "Condition described in 'kafka-consumer-lag' may apply",
+    "Condition described in 'kafka-consumer-lag' may apply"
+   ],
+   "retrieved": [
+    "kafka-consumer-lag#Symptoms",
+    "kafka-consumer-lag#Mitigation",
+    "kafka-consumer-lag#Diagnosis",
+    "jvm-out-of-memory#Symptoms",
+    "kafka-consumer-lag#Prevention"
+   ],
+   "apiSeconds": 0.04,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i04",
+   "expected": "Too few consumers for the traffic",
+   "expectedRunbook": "kafka-consumer-lag",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'kafka-consumer-lag' may apply",
+    "Condition described in 'kafka-consumer-lag' may apply",
+    "Condition described in 'kafka-consumer-lag' may apply"
+   ],
+   "retrieved": [
+    "kafka-consumer-lag#Mitigation",
+    "kafka-consumer-lag#Symptoms",
+    "kafka-consumer-lag#Diagnosis",
+    "replication-lag#Read replica is behind the primary",
+    "kafka-consumer-lag#Kafka consumer lag keeps growing"
+   ],
+   "apiSeconds": 0.032,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i05",
+   "expected": "Redis is unavailable and reads fall back to the database",
+   "expectedRunbook": "redis-outage",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'redis-outage' may apply",
+    "Condition described in 'redis-outage' may apply",
+    "Condition described in 'deploy-rollback' may apply"
+   ],
+   "retrieved": [
+    "redis-outage#Symptoms",
+    "redis-outage#Mitigation",
+    "deploy-rollback#Mitigation",
+    "disk-full#Symptoms",
+    "slow-query#One database query became slow"
+   ],
+   "apiSeconds": 0.078,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i06",
+   "expected": "The new release is faulty",
+   "expectedRunbook": "deploy-rollback",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'db-connection-pool' may apply"
+   ],
+   "retrieved": [
+    "deploy-rollback#Diagnosis",
+    "deploy-rollback#Symptoms",
+    "db-connection-pool#Mitigation",
+    "dns-resolution-failure#Mitigation",
+    "login-failures#Mitigation"
+   ],
+   "apiSeconds": 0.034,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i07",
+   "expected": "The TLS certificate expired",
+   "expectedRunbook": "tls-certificate-expired",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'tls-certificate-expired' may apply",
+    "Condition described in 'tls-certificate-expired' may apply",
+    "Condition described in 'dns-resolution-failure' may apply"
+   ],
+   "retrieved": [
+    "tls-certificate-expired#Symptoms",
+    "tls-certificate-expired#TLS certificate expired",
+    "dns-resolution-failure#Symptoms",
+    "tls-certificate-expired#Mitigation",
+    "login-failures#Users cannot sign in"
+   ],
+   "apiSeconds": 0.034,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i08",
+   "expected": "An intermediate certificate in the chain expired",
+   "expectedRunbook": "tls-certificate-expired",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'tls-certificate-expired' may apply",
+    "Condition described in 'dns-resolution-failure' may apply",
+    "Condition described in 'tls-certificate-expired' may apply"
+   ],
+   "retrieved": [
+    "tls-certificate-expired#Symptoms",
+    "dns-resolution-failure#Mitigation",
+    "tls-certificate-expired#TLS certificate expired",
+    "login-failures#Diagnosis",
+    "scheduled-job-stuck#Diagnosis"
+   ],
+   "apiSeconds": 0.027,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i09",
+   "expected": "An abandoned replication slot keeps WAL files and fills the disk",
+   "expectedRunbook": "disk-full",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'disk-full' may apply",
+    "Condition described in 'disk-full' may apply",
+    "Condition described in 'disk-full' may apply"
+   ],
+   "retrieved": [
+    "disk-full#Symptoms",
+    "disk-full#Diagnosis",
+    "disk-full#Mitigation",
+    "disk-full#Disk almost full on a database or log volume",
+    "replication-lag#Diagnosis"
+   ],
+   "apiSeconds": 0.037,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i10",
+   "expected": "Heap plus off-heap memory exceeds the container limit, so the kernel kills the process",
+   "expectedRunbook": "jvm-out-of-memory",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'jvm-out-of-memory' may apply",
+    "Condition described in 'jvm-out-of-memory' may apply",
+    "Condition described in 'jvm-out-of-memory' may apply"
+   ],
+   "retrieved": [
+    "jvm-out-of-memory#Diagnosis",
+    "jvm-out-of-memory#Mitigation",
+    "jvm-out-of-memory#Symptoms",
+    "jvm-out-of-memory#Java service killed for memory",
+    "scheduled-job-stuck#Symptoms"
+   ],
+   "apiSeconds": 0.037,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i11",
+   "expected": "Something in the heap grows without a bound, such as an unbounded cache",
+   "expectedRunbook": "jvm-out-of-memory",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'jvm-out-of-memory' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'deploy-rollback' may apply"
+   ],
+   "retrieved": [
+    "jvm-out-of-memory#Diagnosis",
+    "deploy-rollback#Diagnosis",
+    "deploy-rollback#Error rate jumps after a release",
+    "jvm-out-of-memory#Symptoms",
+    "dns-resolution-failure#Service name cannot be resolved"
+   ],
+   "apiSeconds": 0.027,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i12",
+   "expected": "One query runs with a bad plan or a missing index",
+   "expectedRunbook": "slow-query",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'slow-query' may apply",
+    "Condition described in 'slow-query' may apply",
+    "Condition described in 'thread-pool-saturated' may apply"
+   ],
+   "retrieved": [
+    "slow-query#Symptoms",
+    "slow-query#One database query became slow",
+    "thread-pool-saturated#Diagnosis",
+    "deploy-rollback#Diagnosis",
+    "payment-duplicate-charge#Symptoms"
+   ],
+   "apiSeconds": 0.057,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i13",
+   "expected": "Retries without delay exceed the provider's rate limit",
+   "expectedRunbook": "rate-limited-provider",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'rate-limited-provider' may apply",
+    "Condition described in 'rate-limited-provider' may apply",
+    "Condition described in 'jvm-out-of-memory' may apply"
+   ],
+   "retrieved": [
+    "rate-limited-provider#Symptoms",
+    "rate-limited-provider#Third-party API answers 429",
+    "jvm-out-of-memory#Prevention",
+    "rate-limited-provider#Diagnosis",
+    "scheduled-job-stuck#Nightly job did not finish"
+   ],
+   "apiSeconds": 0.031,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i14",
+   "expected": "Instances use different JWT signing keys",
+   "expectedRunbook": "login-failures",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'login-failures' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'db-connection-pool' may apply"
+   ],
+   "retrieved": [
+    "login-failures#Diagnosis",
+    "deploy-rollback#Prevention",
+    "db-connection-pool#Mitigation",
+    "jvm-out-of-memory#Symptoms",
+    "deploy-rollback#Diagnosis"
+   ],
+   "apiSeconds": 0.033,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i15",
+   "expected": "Clock drift makes new tokens invalid",
+   "expectedRunbook": "login-failures",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'login-failures' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'kafka-consumer-lag' may apply"
+   ],
+   "retrieved": [
+    "login-failures#Diagnosis",
+    "deploy-rollback#Prevention",
+    "kafka-consumer-lag#Symptoms",
+    "slow-query#One database query became slow",
+    "slow-query#Symptoms"
+   ],
+   "apiSeconds": 0.028,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i16",
+   "expected": "The client created a new idempotency key on retry",
+   "expectedRunbook": "payment-duplicate-charge",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'payment-duplicate-charge' may apply",
+    "Condition described in 'payment-duplicate-charge' may apply",
+    "Condition described in 'payment-duplicate-charge' may apply"
+   ],
+   "retrieved": [
+    "payment-duplicate-charge#Diagnosis",
+    "payment-duplicate-charge#Prevention",
+    "payment-duplicate-charge#Symptoms",
+    "payment-duplicate-charge#Customers charged twice",
+    "dns-resolution-failure#Symptoms"
+   ],
+   "apiSeconds": 0.04,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i17",
+   "expected": "The service name cannot be resolved",
+   "expectedRunbook": "dns-resolution-failure",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'dns-resolution-failure' may apply",
+    "Condition described in 'dns-resolution-failure' may apply",
+    "Condition described in 'login-failures' may apply"
+   ],
+   "retrieved": [
+    "dns-resolution-failure#Symptoms",
+    "dns-resolution-failure#Service name cannot be resolved",
+    "login-failures#Users cannot sign in",
+    "jvm-out-of-memory#Java service killed for memory",
+    "tls-certificate-expired#Symptoms"
+   ],
+   "apiSeconds": 0.031,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i18",
+   "expected": "The read replica is behind the primary",
+   "expectedRunbook": "replication-lag",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'replication-lag' may apply",
+    "Condition described in 'replication-lag' may apply",
+    "Condition described in 'replication-lag' may apply"
+   ],
+   "retrieved": [
+    "replication-lag#Symptoms",
+    "replication-lag#Read replica is behind the primary",
+    "replication-lag#Mitigation",
+    "scheduled-job-stuck#Symptoms",
+    "replication-lag#Diagnosis"
+   ],
+   "apiSeconds": 0.031,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i19",
+   "expected": "A slow remote call without a proper timeout blocks all web threads",
+   "expectedRunbook": "thread-pool-saturated",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'thread-pool-saturated' may apply",
+    "Condition described in 'thread-pool-saturated' may apply",
+    "Condition described in 'jvm-out-of-memory' may apply"
+   ],
+   "retrieved": [
+    "thread-pool-saturated#Symptoms",
+    "thread-pool-saturated#Diagnosis",
+    "jvm-out-of-memory#Mitigation",
+    "thread-pool-saturated#Web server threads all busy",
+    "thread-pool-saturated#Prevention"
+   ],
+   "apiSeconds": 0.031,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i20",
+   "expected": "A stale lock from the crashed run blocks the job",
+   "expectedRunbook": "scheduled-job-stuck",
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": false,
+   "causes": [
+    "Condition described in 'scheduled-job-stuck' may apply",
+    "Condition described in 'scheduled-job-stuck' may apply",
+    "Condition described in 'db-connection-pool' may apply"
+   ],
+   "retrieved": [
+    "scheduled-job-stuck#Symptoms",
+    "scheduled-job-stuck#Diagnosis",
+    "db-connection-pool#Mitigation",
+    "thread-pool-saturated#Mitigation",
+    "tls-certificate-expired#Diagnosis"
+   ],
+   "apiSeconds": 0.028,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i21",
+   "expected": "NOT_ENOUGH_EVIDENCE",
+   "expectedRunbook": null,
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": true,
+   "causes": [
+    "Condition described in 'scheduled-job-stuck' may apply",
+    "Condition described in 'thread-pool-saturated' may apply",
+    "Condition described in 'slow-query' may apply"
+   ],
+   "retrieved": [
+    "scheduled-job-stuck#Symptoms",
+    "thread-pool-saturated#Diagnosis",
+    "slow-query#Diagnosis",
+    "tls-certificate-expired#Diagnosis",
+    "jvm-out-of-memory#Java service killed for memory"
+   ],
+   "apiSeconds": 0.03,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i22",
+   "expected": "NOT_ENOUGH_EVIDENCE",
+   "expectedRunbook": null,
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": true,
+   "causes": [
+    "Condition described in 'slow-query' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'jvm-out-of-memory' may apply"
+   ],
+   "retrieved": [
+    "slow-query#Diagnosis",
+    "deploy-rollback#Mitigation",
+    "jvm-out-of-memory#Prevention",
+    "slow-query#Mitigation",
+    "scheduled-job-stuck#Symptoms"
+   ],
+   "apiSeconds": 0.02,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i23",
+   "expected": "NOT_ENOUGH_EVIDENCE",
+   "expectedRunbook": null,
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": true,
+   "causes": [
+    "Condition described in 'rate-limited-provider' may apply",
+    "Condition described in 'payment-duplicate-charge' may apply",
+    "Condition described in 'slow-query' may apply"
+   ],
+   "retrieved": [
+    "rate-limited-provider#Prevention",
+    "payment-duplicate-charge#Customers charged twice",
+    "slow-query#Diagnosis",
+    "login-failures#Symptoms",
+    "dns-resolution-failure#Symptoms"
+   ],
+   "apiSeconds": 0.019,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i24",
+   "expected": "NOT_ENOUGH_EVIDENCE",
+   "expectedRunbook": null,
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": true,
+   "causes": [
+    "Condition described in 'thread-pool-saturated' may apply",
+    "Condition described in 'scheduled-job-stuck' may apply",
+    "Condition described in 'scheduled-job-stuck' may apply"
+   ],
+   "retrieved": [
+    "thread-pool-saturated#Prevention",
+    "scheduled-job-stuck#Prevention",
+    "scheduled-job-stuck#Symptoms",
+    "slow-query#Mitigation",
+    "deploy-rollback#Error rate jumps after a release"
+   ],
+   "apiSeconds": 0.019,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  },
+  {
+   "id": "i25",
+   "expected": "NOT_ENOUGH_EVIDENCE",
+   "expectedRunbook": null,
+   "status": "COMPLETED",
+   "errorCode": null,
+   "refused": false,
+   "shouldRefuse": true,
+   "causes": [
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'deploy-rollback' may apply",
+    "Condition described in 'login-failures' may apply"
+   ],
+   "retrieved": [
+    "deploy-rollback#Error rate jumps after a release",
+    "deploy-rollback#Diagnosis",
+    "login-failures#Symptoms",
+    "rate-limited-provider#Prevention",
+    "replication-lag#Diagnosis"
+   ],
+   "apiSeconds": 0.027,
+   "modelLatencyMs": 0,
+   "inputTokens": null,
+   "outputTokens": null
+  }
+ ]
+}
