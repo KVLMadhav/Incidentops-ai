@@ -1,0 +1,2 @@
+{"id":"i01","title":"Checkout API times out","description":"What the alert and the first note said.","severity":"SEV1","runbook":"example-runbook","expected_cause":"One sentence you would accept as correct"}
+{"id":"i21","title":"Something no runbook covers","description":"Plausible text, but no runbook explains it.","severity":"SEV3","runbook":null,"expected_cause":"NOT_ENOUGH_EVIDENCE"}

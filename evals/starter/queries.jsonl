@@ -1,0 +1,50 @@
+{"id": "q01", "query": "requests fail with connection is not available, request timed out", "runbook": "db-connection-pool", "section": "Symptoms"}
+{"id": "q02", "query": "which sessions are holding database connections open", "runbook": "db-connection-pool", "section": "Diagnosis"}
+{"id": "q03", "query": "should we just make the pool bigger", "runbook": "db-connection-pool", "section": "Mitigation"}
+{"id": "q04", "query": "is it safe to call another service inside a transaction", "runbook": "db-connection-pool", "section": "Prevention"}
+{"id": "q05", "query": "one partition has high consumer lag and the rest are fine", "runbook": "kafka-consumer-lag", "section": "Symptoms"}
+{"id": "q06", "query": "what to do with a poison message that blocks a partition", "runbook": "kafka-consumer-lag", "section": "Mitigation"}
+{"id": "q07", "query": "alerts reach people many minutes after they happen", "runbook": "kafka-consumer-lag", "section": "Symptoms"}
+{"id": "q08", "query": "we added more workers but some of them do nothing", "runbook": "kafka-consumer-lag", "section": "Mitigation"}
+{"id": "q09", "query": "log says Redis fallback to PostgreSQL", "runbook": "redis-outage", "section": "Symptoms"}
+{"id": "q10", "query": "do we need to restore anything after the cache was lost", "runbook": "redis-outage", "section": "Mitigation"}
+{"id": "q11", "query": "pages are sluggish but the numbers are right", "runbook": "redis-outage", "section": "Symptoms"}
+{"id": "q12", "query": "500 errors started right after the new version went live", "runbook": "deploy-rollback", "section": "Symptoms"}
+{"id": "q13", "query": "can we go back to the older build if the schema changed", "runbook": "deploy-rollback", "section": "Mitigation"}
+{"id": "q14", "query": "how do we ship changes to a small part of the fleet first", "runbook": "deploy-rollback", "section": "Prevention"}
+{"id": "q15", "query": "PKIX path validation failed for all clients", "runbook": "tls-certificate-expired", "section": "Symptoms"}
+{"id": "q16", "query": "how to see the notAfter date of a certificate", "runbook": "tls-certificate-expired", "section": "Diagnosis"}
+{"id": "q17", "query": "everybody lost secure access at midnight at the same second", "runbook": "tls-certificate-expired", "section": "Symptoms"}
+{"id": "q18", "query": "no space left on device", "runbook": "disk-full", "section": "Symptoms"}
+{"id": "q19", "query": "may I delete files in pg_wal to free room", "runbook": "disk-full", "section": "Mitigation"}
+{"id": "q20", "query": "storage is filling up, what is eating it", "runbook": "disk-full", "section": "Diagnosis"}
+{"id": "q21", "query": "container restarted with exit code 137", "runbook": "jvm-out-of-memory", "section": "Symptoms"}
+{"id": "q22", "query": "what does 137 tell us about who stopped the process", "runbook": "jvm-out-of-memory", "section": "Diagnosis"}
+{"id": "q23", "query": "the app keeps dying because it uses too much RAM", "runbook": "jvm-out-of-memory", "section": "Symptoms"}
+{"id": "q24", "query": "limit how much data we hold on to in the process", "runbook": "jvm-out-of-memory", "section": "Prevention"}
+{"id": "q25", "query": "sequential scan on a large table in explain analyze", "runbook": "slow-query", "section": "Diagnosis"}
+{"id": "q26", "query": "add an index without blocking writes", "runbook": "slow-query", "section": "Mitigation"}
+{"id": "q27", "query": "only one screen takes forever to load", "runbook": "slow-query", "section": "Symptoms"}
+{"id": "q28", "query": "provider returns 429 too many requests", "runbook": "rate-limited-provider", "section": "Symptoms"}
+{"id": "q29", "query": "what does the Retry-After header tell us", "runbook": "rate-limited-provider", "section": "Diagnosis"}
+{"id": "q30", "query": "the vendor is blocking us because we call too often", "runbook": "rate-limited-provider", "section": "Symptoms"}
+{"id": "q31", "query": "how to slow down and space out repeated attempts", "runbook": "rate-limited-provider", "section": "Mitigation"}
+{"id": "q32", "query": "login returns 401 for everyone", "runbook": "login-failures", "section": "Symptoms"}
+{"id": "q33", "query": "valid tokens look forged on some instances", "runbook": "login-failures", "section": "Diagnosis"}
+{"id": "q34", "query": "people get kicked out straight after entering their password", "runbook": "login-failures", "section": "Symptoms"}
+{"id": "q35", "query": "change the secret without logging everybody out", "runbook": "login-failures", "section": "Prevention"}
+{"id": "q36", "query": "two payment records for one order", "runbook": "payment-duplicate-charge", "section": "Symptoms"}
+{"id": "q37", "query": "money was taken from the buyer a second time, how do we put it right", "runbook": "payment-duplicate-charge", "section": "Mitigation"}
+{"id": "q38", "query": "when should the idempotency key be created", "runbook": "payment-duplicate-charge", "section": "Prevention"}
+{"id": "q39", "query": "UnknownHostException when calling another service", "runbook": "dns-resolution-failure", "section": "Symptoms"}
+{"id": "q40", "query": "still failing although the address record is back", "runbook": "dns-resolution-failure", "section": "Mitigation"}
+{"id": "q41", "query": "it works with the number but not with the hostname", "runbook": "dns-resolution-failure", "section": "Symptoms"}
+{"id": "q42", "query": "compare replay positions in pg_stat_replication", "runbook": "replication-lag", "section": "Diagnosis"}
+{"id": "q43", "query": "I edited my profile and it shows the previous version", "runbook": "replication-lag", "section": "Symptoms"}
+{"id": "q44", "query": "where should reads go when they must be fresh", "runbook": "replication-lag", "section": "Mitigation"}
+{"id": "q45", "query": "busy Tomcat threads equal the maximum", "runbook": "thread-pool-saturated", "section": "Symptoms"}
+{"id": "q46", "query": "the whole site hangs yet the processor is nearly idle", "runbook": "thread-pool-saturated", "section": "Symptoms"}
+{"id": "q47", "query": "how to find which dependency all workers are waiting for", "runbook": "thread-pool-saturated", "section": "Diagnosis"}
+{"id": "q48", "query": "the job started and never ended", "runbook": "scheduled-job-stuck", "section": "Symptoms"}
+{"id": "q49", "query": "finance did not get their figures this morning", "runbook": "scheduled-job-stuck", "section": "Symptoms"}
+{"id": "q50", "query": "can I run the nightly job a second time without damage", "runbook": "scheduled-job-stuck", "section": "Mitigation"}
