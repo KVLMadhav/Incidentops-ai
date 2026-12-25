@@ -1,0 +1,6 @@
+date 2026-12-25T07:48:08Z, branch evidence-and-evaluation, GitHub Actions runner (ubuntu-latest)
+commit 255d50ce93a1284b1ae41813d9aee97f9caa288c
+start.sh exit 0 after 86 s (images built from nothing)
+health {"status":"UP"}
+frontend HTTP 200
+administrator login HTTP 200
