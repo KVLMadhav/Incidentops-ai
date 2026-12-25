@@ -12,3 +12,5 @@
 .tools/
 
 /docs/previews/
+
+__pycache__/

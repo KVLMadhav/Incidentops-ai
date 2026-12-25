@@ -1,6 +1,6 @@
 // Incident list (bounded page) and one incident detail.
 import http from 'k6/http'; import { check } from 'k6'; import { BASE, login, auth, thresholds } from './common.js';
-export const options = { vus: 10, duration: '30s', thresholds };
+export const options = { vus: 10, duration: '30s', thresholds: thresholds('incident_list', 'incident_detail') };
 export function setup() { return { token: login() }; }
 export default function (data) {
   const p = auth(data.token);
