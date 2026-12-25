@@ -1,1 +1,0 @@
-k6 exit 99 for login (99 means a threshold was missed)
