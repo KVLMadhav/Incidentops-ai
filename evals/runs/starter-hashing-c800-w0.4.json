@@ -1,0 +1,1738 @@
+{
+ "kind": "retrieval",
+ "date": "2026-12-25T07:33:27Z",
+ "commit": "b8761341a4717e7224b6ba8109cd4eccf8241810",
+ "cases": "starter",
+ "casesDigest": "df38c755527a",
+ "machine": {
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cores": 4,
+  "ramGiB": 15.6,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "where": "GitHub Actions runner (ubuntu-latest)"
+ },
+ "config": {
+  "embeddingModel": "local-hashing-v1",
+  "embeddingDimension": 64,
+  "chunkMaxChars": 800,
+  "hybridKeywordWeight": 0.4,
+  "chunks": 75
+ },
+ "team": "0df739f9-3bc1-4c61-8e34-9cd0ae6381ef",
+ "metrics": {
+  "tuning": {
+   "KEYWORD": {
+    "n": 35,
+    "recallAt5": 0.7429,
+    "mrr": 0.6184
+   },
+   "VECTOR": {
+    "n": 35,
+    "recallAt5": 0.6286,
+    "mrr": 0.5057
+   },
+   "HYBRID": {
+    "n": 35,
+    "recallAt5": 0.7714,
+    "mrr": 0.6664
+   }
+  },
+  "held-back": {
+   "KEYWORD": {
+    "n": 15,
+    "recallAt5": 0.7333,
+    "mrr": 0.5411
+   },
+   "VECTOR": {
+    "n": 15,
+    "recallAt5": 0.4667,
+    "mrr": 0.3651
+   },
+   "HYBRID": {
+    "n": 15,
+    "recallAt5": 0.6667,
+    "mrr": 0.5733
+   }
+  },
+  "all": {
+   "KEYWORD": {
+    "n": 50,
+    "recallAt5": 0.74,
+    "mrr": 0.5952
+   },
+   "VECTOR": {
+    "n": 50,
+    "recallAt5": 0.58,
+    "mrr": 0.4635
+   },
+   "HYBRID": {
+    "n": 50,
+    "recallAt5": 0.74,
+    "mrr": 0.6385
+   }
+  }
+ },
+ "queries": [
+  {
+   "id": "q01",
+   "query": "requests fail with connection is not available, request timed out",
+   "runbook": "db-connection-pool",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "db-connection-pool#Symptoms 1.000",
+     "login-failures#Diagnosis 0.286",
+     "rate-limited-provider#Symptoms 0.286"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Symptoms 0.714",
+     "disk-full#Symptoms 0.246",
+     "thread-pool-saturated#Web server threads all busy 0.228"
+    ],
+    "HYBRID": [
+     "db-connection-pool#Symptoms 0.829",
+     "disk-full#Symptoms 0.205",
+     "db-connection-pool#Database connection pool exhausted 0.179"
+    ]
+   },
+   "sharedWords": [
+    "availabl",
+    "connection",
+    "fail",
+    "out",
+    "request",
+    "tim"
+   ]
+  },
+  {
+   "id": "q02",
+   "query": "which sessions are holding database connections open",
+   "runbook": "db-connection-pool",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": 2,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "db-connection-pool#Database connection pool exhausted 1.000",
+     "db-connection-pool#Diagnosis 1.000",
+     "db-connection-pool#Symptoms 0.500"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Customers charged twice 0.427",
+     "db-connection-pool#Diagnosis 0.309",
+     "redis-outage#Redis cache unavailable 0.270"
+    ],
+    "HYBRID": [
+     "db-connection-pool#Diagnosis 0.585",
+     "db-connection-pool#Database connection pool exhausted 0.521",
+     "db-connection-pool#Mitigation 0.314"
+    ]
+   },
+   "sharedWords": [
+    "connection",
+    "hold",
+    "open",
+    "session"
+   ]
+  },
+  {
+   "id": "q03",
+   "query": "should we just make the pool bigger",
+   "runbook": "db-connection-pool",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 3,
+    "VECTOR": null,
+    "HYBRID": 3
+   },
+   "top": {
+    "KEYWORD": [
+     "db-connection-pool#Database connection pool exhausted 1.000",
+     "login-failures#Diagnosis 0.500",
+     "db-connection-pool#Mitigation 0.500"
+    ],
+    "VECTOR": [
+     "kafka-consumer-lag#Symptoms 0.228",
+     "deploy-rollback#Mitigation 0.195",
+     "rate-limited-provider#Mitigation 0.186"
+    ],
+    "HYBRID": [
+     "db-connection-pool#Database connection pool exhausted 0.464",
+     "login-failures#Diagnosis 0.200",
+     "db-connection-pool#Mitigation 0.200"
+    ]
+   },
+   "sharedWords": [
+    "pool"
+   ]
+  },
+  {
+   "id": "q04",
+   "query": "is it safe to call another service inside a transaction",
+   "runbook": "db-connection-pool",
+   "section": "Prevention",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "db-connection-pool#Prevention 1.000",
+     "dns-resolution-failure#Symptoms 0.600",
+     "tls-certificate-expired#Symptoms 0.600"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Prevention 0.533",
+     "jvm-out-of-memory#Mitigation 0.532",
+     "redis-outage#Prevention 0.456"
+    ],
+    "HYBRID": [
+     "db-connection-pool#Prevention 0.720",
+     "tls-certificate-expired#Symptoms 0.408",
+     "jvm-out-of-memory#Mitigation 0.399"
+    ]
+   },
+   "sharedWords": [
+    "another",
+    "call",
+    "insid",
+    "servic",
+    "transaction"
+   ]
+  },
+  {
+   "id": "q05",
+   "query": "one partition has high consumer lag and the rest are fine",
+   "runbook": "kafka-consumer-lag",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 3,
+    "VECTOR": 2,
+    "HYBRID": 2
+   },
+   "top": {
+    "KEYWORD": [
+     "kafka-consumer-lag#Mitigation 1.000",
+     "kafka-consumer-lag#Diagnosis 0.714",
+     "kafka-consumer-lag#Symptoms 0.714"
+    ],
+    "VECTOR": [
+     "slow-query#Symptoms 0.371",
+     "kafka-consumer-lag#Symptoms 0.363",
+     "kafka-consumer-lag#Prevention 0.312"
+    ],
+    "HYBRID": [
+     "kafka-consumer-lag#Mitigation 0.584",
+     "kafka-consumer-lag#Symptoms 0.504",
+     "kafka-consumer-lag#Diagnosis 0.405"
+    ]
+   },
+   "sharedWords": [
+    "consumer",
+    "lag",
+    "one",
+    "partition"
+   ]
+  },
+  {
+   "id": "q06",
+   "query": "what to do with a poison message that blocks a partition",
+   "runbook": "kafka-consumer-lag",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 2,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "kafka-consumer-lag#Mitigation 1.000",
+     "kafka-consumer-lag#Diagnosis 0.571",
+     "kafka-consumer-lag#Symptoms 0.286"
+    ],
+    "VECTOR": [
+     "kafka-consumer-lag#Diagnosis 0.602",
+     "kafka-consumer-lag#Mitigation 0.588",
+     "scheduled-job-stuck#Mitigation 0.372"
+    ],
+    "HYBRID": [
+     "kafka-consumer-lag#Mitigation 0.753",
+     "kafka-consumer-lag#Diagnosis 0.589",
+     "scheduled-job-stuck#Mitigation 0.223"
+    ]
+   },
+   "sharedWords": [
+    "block",
+    "messag",
+    "partition",
+    "poison"
+   ]
+  },
+  {
+   "id": "q07",
+   "query": "alerts reach people many minutes after they happen",
+   "runbook": "kafka-consumer-lag",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 9,
+    "VECTOR": 8,
+    "HYBRID": 5
+   },
+   "top": {
+    "KEYWORD": [
+     "rate-limited-provider#Symptoms 1.000",
+     "kafka-consumer-lag#Prevention 1.000",
+     "jvm-out-of-memory#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "jvm-out-of-memory#Java service killed for memory 0.377",
+     "replication-lag#Symptoms 0.365",
+     "payment-duplicate-charge#Symptoms 0.319"
+    ],
+    "HYBRID": [
+     "rate-limited-provider#Symptoms 0.484",
+     "kafka-consumer-lag#Prevention 0.448",
+     "replication-lag#Symptoms 0.419"
+    ]
+   },
+   "sharedWords": [
+    "minut"
+   ]
+  },
+  {
+   "id": "q08",
+   "query": "we added more workers but some of them do nothing",
+   "runbook": "kafka-consumer-lag",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": 5,
+    "HYBRID": 6
+   },
+   "top": {
+    "KEYWORD": [
+     "thread-pool-saturated#Mitigation 1.000"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Mitigation 0.347",
+     "kafka-consumer-lag#Symptoms 0.342",
+     "scheduled-job-stuck#Prevention 0.324"
+    ],
+    "HYBRID": [
+     "thread-pool-saturated#Mitigation 0.483",
+     "dns-resolution-failure#Mitigation 0.208",
+     "kafka-consumer-lag#Symptoms 0.205"
+    ]
+   },
+   "sharedWords": [
+    "add",
+    "more"
+   ]
+  },
+  {
+   "id": "q09",
+   "query": "log says Redis fallback to PostgreSQL",
+   "runbook": "redis-outage",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "redis-outage#Symptoms 1.000",
+     "redis-outage#Redis cache unavailable 0.500",
+     "disk-full#Disk almost full on a database or log volume 0.500"
+    ],
+    "VECTOR": [
+     "redis-outage#Symptoms 0.556",
+     "payment-duplicate-charge#Diagnosis 0.329",
+     "jvm-out-of-memory#Mitigation 0.288"
+    ],
+    "HYBRID": [
+     "redis-outage#Symptoms 0.734",
+     "disk-full#Disk almost full on a database or log volume 0.325",
+     "disk-full#Symptoms 0.260"
+    ]
+   },
+   "sharedWords": [
+    "fallback",
+    "log",
+    "postgresql",
+    "redi"
+   ]
+  },
+  {
+   "id": "q10",
+   "query": "do we need to restore anything after the cache was lost",
+   "runbook": "redis-outage",
+   "section": "Mitigation",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 3,
+    "VECTOR": null,
+    "HYBRID": 2
+   },
+   "top": {
+    "KEYWORD": [
+     "redis-outage#Redis cache unavailable 1.000",
+     "dns-resolution-failure#Mitigation 1.000",
+     "redis-outage#Mitigation 1.000"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Mitigation 0.332",
+     "jvm-out-of-memory#Java service killed for memory 0.312",
+     "replication-lag#Prevention 0.310"
+    ],
+    "HYBRID": [
+     "dns-resolution-failure#Mitigation 0.599",
+     "redis-outage#Mitigation 0.464",
+     "redis-outage#Redis cache unavailable 0.400"
+    ]
+   },
+   "sharedWords": [
+    "cach",
+    "restor"
+   ]
+  },
+  {
+   "id": "q11",
+   "query": "pages are sluggish but the numbers are right",
+   "runbook": "redis-outage",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "jvm-out-of-memory#Prevention 1.000",
+     "scheduled-job-stuck#Symptoms 1.000",
+     "login-failures#Symptoms 1.000"
+    ],
+    "VECTOR": [
+     "login-failures#Symptoms 0.360",
+     "redis-outage#Redis cache unavailable 0.252",
+     "dns-resolution-failure#Mitigation 0.197"
+    ],
+    "HYBRID": [
+     "login-failures#Symptoms 0.616",
+     "scheduled-job-stuck#Symptoms 0.411",
+     "jvm-out-of-memory#Prevention 0.400"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q12",
+   "query": "500 errors started right after the new version went live",
+   "runbook": "deploy-rollback",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 2,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "deploy-rollback#Symptoms 1.000",
+     "deploy-rollback#Diagnosis 0.571",
+     "deploy-rollback#Error rate jumps after a release 0.286"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Mitigation 0.379",
+     "deploy-rollback#Symptoms 0.367",
+     "tls-certificate-expired#TLS certificate expired 0.290"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Symptoms 0.620",
+     "deploy-rollback#Diagnosis 0.301",
+     "deploy-rollback#Error rate jumps after a release 0.287"
+    ]
+   },
+   "sharedWords": [
+    "500",
+    "live",
+    "new",
+    "start",
+    "version"
+   ]
+  },
+  {
+   "id": "q13",
+   "query": "can we go back to the older build if the schema changed",
+   "runbook": "deploy-rollback",
+   "section": "Mitigation",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "deploy-rollback#Mitigation 1.000",
+     "redis-outage#Mitigation 0.667",
+     "kafka-consumer-lag#Mitigation 0.333"
+    ],
+    "VECTOR": [
+     "deploy-rollback#Mitigation 0.398",
+     "kafka-consumer-lag#Diagnosis 0.343",
+     "kafka-consumer-lag#Mitigation 0.300"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Mitigation 0.639",
+     "redis-outage#Mitigation 0.366",
+     "kafka-consumer-lag#Mitigation 0.313"
+    ]
+   },
+   "sharedWords": [
+    "back",
+    "schema"
+   ]
+  },
+  {
+   "id": "q14",
+   "query": "how do we ship changes to a small part of the fleet first",
+   "runbook": "deploy-rollback",
+   "section": "Prevention",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 5,
+    "VECTOR": null,
+    "HYBRID": 8
+   },
+   "top": {
+    "KEYWORD": [
+     "login-failures#Diagnosis 1.000",
+     "payment-duplicate-charge#Prevention 1.000",
+     "db-connection-pool#Mitigation 1.000"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Mitigation 0.328",
+     "scheduled-job-stuck#Diagnosis 0.302",
+     "kafka-consumer-lag#Diagnosis 0.283"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Diagnosis 0.551",
+     "db-connection-pool#Mitigation 0.528",
+     "login-failures#Diagnosis 0.497"
+    ]
+   },
+   "sharedWords": [
+    "first"
+   ]
+  },
+  {
+   "id": "q15",
+   "query": "PKIX path validation failed for all clients",
+   "runbook": "tls-certificate-expired",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "tls-certificate-expired#Symptoms 1.000",
+     "login-failures#Diagnosis 0.600",
+     "db-connection-pool#Symptoms 0.200"
+    ],
+    "VECTOR": [
+     "tls-certificate-expired#Symptoms 0.465",
+     "jvm-out-of-memory#Prevention 0.317",
+     "rate-limited-provider#Third-party API answers 429 0.279"
+    ],
+    "HYBRID": [
+     "tls-certificate-expired#Symptoms 0.679",
+     "login-failures#Diagnosis 0.357",
+     "dns-resolution-failure#Mitigation 0.206"
+    ]
+   },
+   "sharedWords": [
+    "client",
+    "fail",
+    "path",
+    "pkix",
+    "validation"
+   ]
+  },
+  {
+   "id": "q16",
+   "query": "how to see the notAfter date of a certificate",
+   "runbook": "tls-certificate-expired",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": 5,
+    "HYBRID": 2
+   },
+   "top": {
+    "KEYWORD": [
+     "tls-certificate-expired#TLS certificate expired 1.000",
+     "tls-certificate-expired#Diagnosis 1.000",
+     "scheduled-job-stuck#Diagnosis 0.500"
+    ],
+    "VECTOR": [
+     "tls-certificate-expired#TLS certificate expired 0.328",
+     "deploy-rollback#Diagnosis 0.271",
+     "scheduled-job-stuck#Mitigation 0.269"
+    ],
+    "HYBRID": [
+     "tls-certificate-expired#TLS certificate expired 0.597",
+     "tls-certificate-expired#Diagnosis 0.551",
+     "scheduled-job-stuck#Diagnosis 0.331"
+    ]
+   },
+   "sharedWords": [
+    "certificat",
+    "date",
+    "notafter"
+   ]
+  },
+  {
+   "id": "q17",
+   "query": "everybody lost secure access at midnight at the same second",
+   "runbook": "tls-certificate-expired",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": 7,
+    "HYBRID": 10
+   },
+   "top": {
+    "KEYWORD": [
+     "payment-duplicate-charge#Mitigation 1.000",
+     "replication-lag#Symptoms 1.000",
+     "payment-duplicate-charge#Symptoms 1.000"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Mitigation 0.282",
+     "thread-pool-saturated#Diagnosis 0.276",
+     "db-connection-pool#Mitigation 0.262"
+    ],
+    "HYBRID": [
+     "payment-duplicate-charge#Mitigation 0.569",
+     "thread-pool-saturated#Diagnosis 0.566",
+     "db-connection-pool#Prevention 0.415"
+    ]
+   },
+   "sharedWords": [
+    "same"
+   ]
+  },
+  {
+   "id": "q18",
+   "query": "no space left on device",
+   "runbook": "disk-full",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "disk-full#Symptoms 1.000"
+    ],
+    "VECTOR": [
+     "disk-full#Symptoms 0.468",
+     "tls-certificate-expired#TLS certificate expired 0.296",
+     "disk-full#Disk almost full on a database or log volume 0.282"
+    ],
+    "HYBRID": [
+     "disk-full#Symptoms 0.681",
+     "tls-certificate-expired#TLS certificate expired 0.178",
+     "disk-full#Disk almost full on a database or log volume 0.169"
+    ]
+   },
+   "sharedWords": [
+    "devic",
+    "left",
+    "spac"
+   ]
+  },
+  {
+   "id": "q19",
+   "query": "may I delete files in pg_wal to free room",
+   "runbook": "disk-full",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 7,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "disk-full#Mitigation 1.000",
+     "disk-full#Diagnosis 0.500",
+     "payment-duplicate-charge#Mitigation 0.250"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Mitigation 0.333",
+     "replication-lag#Diagnosis 0.328",
+     "tls-certificate-expired#Mitigation 0.299"
+    ],
+    "HYBRID": [
+     "disk-full#Mitigation 0.549",
+     "disk-full#Diagnosis 0.378",
+     "replication-lag#Diagnosis 0.297"
+    ]
+   },
+   "sharedWords": [
+    "fil",
+    "pg",
+    "wal"
+   ]
+  },
+  {
+   "id": "q20",
+   "query": "storage is filling up, what is eating it",
+   "runbook": "disk-full",
+   "section": "Diagnosis",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [],
+    "VECTOR": [
+     "thread-pool-saturated#Symptoms 0.339",
+     "thread-pool-saturated#Diagnosis 0.311",
+     "kafka-consumer-lag#Kafka consumer lag keeps growing 0.274"
+    ],
+    "HYBRID": [
+     "thread-pool-saturated#Symptoms 0.204",
+     "thread-pool-saturated#Diagnosis 0.187",
+     "kafka-consumer-lag#Kafka consumer lag keeps growing 0.165"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q21",
+   "query": "container restarted with exit code 137",
+   "runbook": "jvm-out-of-memory",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "jvm-out-of-memory#Symptoms 1.000",
+     "jvm-out-of-memory#Diagnosis 0.667",
+     "redis-outage#Diagnosis 0.333"
+    ],
+    "VECTOR": [
+     "jvm-out-of-memory#Symptoms 0.429",
+     "deploy-rollback#Diagnosis 0.397",
+     "deploy-rollback#Mitigation 0.351"
+    ],
+    "HYBRID": [
+     "jvm-out-of-memory#Symptoms 0.657",
+     "jvm-out-of-memory#Diagnosis 0.450",
+     "deploy-rollback#Mitigation 0.344"
+    ]
+   },
+   "sharedWords": [
+    "137",
+    "code",
+    "container",
+    "exit",
+    "restart"
+   ]
+  },
+  {
+   "id": "q22",
+   "query": "what does 137 tell us about who stopped the process",
+   "runbook": "jvm-out-of-memory",
+   "section": "Diagnosis",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": null,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "jvm-out-of-memory#Diagnosis 1.000",
+     "scheduled-job-stuck#Diagnosis 0.500",
+     "jvm-out-of-memory#Symptoms 0.500"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Prevention 0.432",
+     "kafka-consumer-lag#Symptoms 0.358",
+     "db-connection-pool#Symptoms 0.326"
+    ],
+    "HYBRID": [
+     "jvm-out-of-memory#Diagnosis 0.484",
+     "disk-full#Symptoms 0.259",
+     "dns-resolution-failure#Prevention 0.259"
+    ]
+   },
+   "sharedWords": [
+    "137",
+    "proces"
+   ]
+  },
+  {
+   "id": "q23",
+   "query": "the app keeps dying because it uses too much RAM",
+   "runbook": "jvm-out-of-memory",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "kafka-consumer-lag#Kafka consumer lag keeps growing 1.000",
+     "db-connection-pool#Symptoms 0.500",
+     "disk-full#Diagnosis 0.500"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Symptoms 0.263",
+     "kafka-consumer-lag#Prevention 0.217",
+     "payment-duplicate-charge#Prevention 0.213"
+    ],
+    "HYBRID": [
+     "kafka-consumer-lag#Kafka consumer lag keeps growing 0.441",
+     "disk-full#Diagnosis 0.299",
+     "deploy-rollback#Prevention 0.272"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q24",
+   "query": "limit how much data we hold on to in the process",
+   "runbook": "jvm-out-of-memory",
+   "section": "Prevention",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "jvm-out-of-memory#Diagnosis 1.000",
+     "rate-limited-provider#Prevention 0.500",
+     "slow-query#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "jvm-out-of-memory#Mitigation 0.404",
+     "disk-full#Disk almost full on a database or log volume 0.386",
+     "tls-certificate-expired#Mitigation 0.317"
+    ],
+    "HYBRID": [
+     "jvm-out-of-memory#Mitigation 0.443",
+     "jvm-out-of-memory#Diagnosis 0.400",
+     "redis-outage#Symptoms 0.273"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q25",
+   "query": "sequential scan on a large table in explain analyze",
+   "runbook": "slow-query",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "slow-query#Diagnosis 1.000",
+     "scheduled-job-stuck#Symptoms 0.167",
+     "slow-query#Mitigation 0.167"
+    ],
+    "VECTOR": [
+     "slow-query#Diagnosis 0.412",
+     "replication-lag#Mitigation 0.302",
+     "kafka-consumer-lag#Prevention 0.273"
+    ],
+    "HYBRID": [
+     "slow-query#Diagnosis 0.647",
+     "replication-lag#Mitigation 0.181",
+     "slow-query#Mitigation 0.165"
+    ]
+   },
+   "sharedWords": [
+    "analyz",
+    "explain",
+    "larg",
+    "scan",
+    "sequential",
+    "tabl"
+   ]
+  },
+  {
+   "id": "q26",
+   "query": "add an index without blocking writes",
+   "runbook": "slow-query",
+   "section": "Mitigation",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 3,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "slow-query#Mitigation 1.000",
+     "kafka-consumer-lag#Mitigation 0.500",
+     "disk-full#Symptoms 0.500"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Prevention 0.398",
+     "jvm-out-of-memory#Mitigation 0.334",
+     "slow-query#Mitigation 0.313"
+    ],
+    "HYBRID": [
+     "slow-query#Mitigation 0.588",
+     "disk-full#Symptoms 0.327",
+     "kafka-consumer-lag#Mitigation 0.278"
+    ]
+   },
+   "sharedWords": [
+    "block",
+    "index",
+    "writ"
+   ]
+  },
+  {
+   "id": "q27",
+   "query": "only one screen takes forever to load",
+   "runbook": "slow-query",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 5,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "deploy-rollback#Prevention 1.000",
+     "slow-query#One database query became slow 1.000",
+     "redis-outage#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "login-failures#Diagnosis 0.328",
+     "thread-pool-saturated#Mitigation 0.284",
+     "deploy-rollback#Prevention 0.263"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Prevention 0.558",
+     "slow-query#One database query became slow 0.485",
+     "db-connection-pool#Diagnosis 0.346"
+    ]
+   },
+   "sharedWords": [
+    "one"
+   ]
+  },
+  {
+   "id": "q28",
+   "query": "provider returns 429 too many requests",
+   "runbook": "rate-limited-provider",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "rate-limited-provider#Symptoms 1.000",
+     "db-connection-pool#Symptoms 0.500",
+     "jvm-out-of-memory#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "rate-limited-provider#Symptoms 0.477",
+     "rate-limited-provider#Mitigation 0.282",
+     "jvm-out-of-memory#Prevention 0.203"
+    ],
+    "HYBRID": [
+     "rate-limited-provider#Symptoms 0.686",
+     "jvm-out-of-memory#Prevention 0.322",
+     "db-connection-pool#Symptoms 0.315"
+    ]
+   },
+   "sharedWords": [
+    "429",
+    "many",
+    "provider",
+    "request",
+    "too"
+   ]
+  },
+  {
+   "id": "q29",
+   "query": "what does the Retry-After header tell us",
+   "runbook": "rate-limited-provider",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "rate-limited-provider#Diagnosis 1.000",
+     "payment-duplicate-charge#Mitigation 0.333",
+     "kafka-consumer-lag#Diagnosis 0.333"
+    ],
+    "VECTOR": [
+     "rate-limited-provider#Diagnosis 0.415",
+     "rate-limited-provider#Mitigation 0.401",
+     "kafka-consumer-lag#Symptoms 0.320"
+    ],
+    "HYBRID": [
+     "rate-limited-provider#Diagnosis 0.649",
+     "rate-limited-provider#Mitigation 0.374",
+     "payment-duplicate-charge#Mitigation 0.239"
+    ]
+   },
+   "sharedWords": [
+    "after",
+    "header",
+    "retry"
+   ]
+  },
+  {
+   "id": "q30",
+   "query": "the vendor is blocking us because we call too often",
+   "runbook": "rate-limited-provider",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": null,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "rate-limited-provider#Symptoms 1.000",
+     "dns-resolution-failure#Symptoms 1.000",
+     "kafka-consumer-lag#Mitigation 0.500"
+    ],
+    "VECTOR": [
+     "replication-lag#Read replica is behind the primary 0.415",
+     "thread-pool-saturated#Mitigation 0.379",
+     "jvm-out-of-memory#Mitigation 0.367"
+    ],
+    "HYBRID": [
+     "rate-limited-provider#Symptoms 0.518",
+     "thread-pool-saturated#Mitigation 0.427",
+     "dns-resolution-failure#Symptoms 0.400"
+    ]
+   },
+   "sharedWords": [
+    "call",
+    "often",
+    "too"
+   ]
+  },
+  {
+   "id": "q31",
+   "query": "how to slow down and space out repeated attempts",
+   "runbook": "rate-limited-provider",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "slow-query#One database query became slow 1.000",
+     "slow-query#Symptoms 0.500",
+     "thread-pool-saturated#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "scheduled-job-stuck#Diagnosis 0.297",
+     "db-connection-pool#Symptoms 0.288",
+     "tls-certificate-expired#Symptoms 0.284"
+    ],
+    "HYBRID": [
+     "slow-query#One database query became slow 0.440",
+     "slow-query#Symptoms 0.318",
+     "disk-full#Symptoms 0.304"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q32",
+   "query": "login returns 401 for everyone",
+   "runbook": "login-failures",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "login-failures#Symptoms 1.000",
+     "jvm-out-of-memory#Prevention 0.250",
+     "redis-outage#Symptoms 0.250"
+    ],
+    "VECTOR": [
+     "login-failures#Symptoms 0.469",
+     "rate-limited-provider#Prevention 0.276",
+     "redis-outage#Diagnosis 0.265"
+    ],
+    "HYBRID": [
+     "login-failures#Symptoms 0.681",
+     "rate-limited-provider#Prevention 0.165",
+     "redis-outage#Diagnosis 0.159"
+    ]
+   },
+   "sharedWords": [
+    "401",
+    "everyon",
+    "login",
+    "return"
+   ]
+  },
+  {
+   "id": "q33",
+   "query": "valid tokens look forged on some instances",
+   "runbook": "login-failures",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 3,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "login-failures#Diagnosis 1.000",
+     "scheduled-job-stuck#Diagnosis 0.143",
+     "db-connection-pool#Mitigation 0.143"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Symptoms 0.462",
+     "slow-query#Diagnosis 0.419",
+     "login-failures#Diagnosis 0.418"
+    ],
+    "HYBRID": [
+     "login-failures#Diagnosis 0.651",
+     "db-connection-pool#Mitigation 0.296",
+     "payment-duplicate-charge#Symptoms 0.277"
+    ]
+   },
+   "sharedWords": [
+    "forg",
+    "instanc",
+    "look",
+    "token",
+    "valid"
+   ]
+  },
+  {
+   "id": "q34",
+   "query": "people get kicked out straight after entering their password",
+   "runbook": "login-failures",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": 5,
+    "HYBRID": 5
+   },
+   "top": {
+    "KEYWORD": [],
+    "VECTOR": [
+     "payment-duplicate-charge#Symptoms 0.330",
+     "dns-resolution-failure#Mitigation 0.306",
+     "deploy-rollback#Symptoms 0.247"
+    ],
+    "HYBRID": [
+     "payment-duplicate-charge#Symptoms 0.198",
+     "dns-resolution-failure#Mitigation 0.183",
+     "deploy-rollback#Symptoms 0.148"
+    ]
+   },
+   "sharedWords": [
+    "after",
+    "out"
+   ]
+  },
+  {
+   "id": "q35",
+   "query": "change the secret without logging everybody out",
+   "runbook": "login-failures",
+   "section": "Prevention",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "login-failures#Diagnosis 1.000",
+     "disk-full#Disk almost full on a database or log volume 1.000",
+     "redis-outage#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Symptoms 0.249",
+     "redis-outage#Mitigation 0.223",
+     "redis-outage#Prevention 0.216"
+    ],
+    "HYBRID": [
+     "disk-full#Disk almost full on a database or log volume 0.503",
+     "login-failures#Diagnosis 0.476",
+     "redis-outage#Prevention 0.330"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q36",
+   "query": "two payment records for one order",
+   "runbook": "payment-duplicate-charge",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "payment-duplicate-charge#Symptoms 1.000",
+     "payment-duplicate-charge#Diagnosis 0.600",
+     "payment-duplicate-charge#Mitigation 0.400"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Symptoms 0.634",
+     "deploy-rollback#Prevention 0.362",
+     "payment-duplicate-charge#Diagnosis 0.332"
+    ],
+    "HYBRID": [
+     "payment-duplicate-charge#Symptoms 0.780",
+     "payment-duplicate-charge#Diagnosis 0.439",
+     "deploy-rollback#Prevention 0.377"
+    ]
+   },
+   "sharedWords": [
+    "one",
+    "order",
+    "payment",
+    "record",
+    "two"
+   ]
+  },
+  {
+   "id": "q37",
+   "query": "money was taken from the buyer a second time, how do we put it right",
+   "runbook": "payment-duplicate-charge",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": null,
+    "HYBRID": 5
+   },
+   "top": {
+    "KEYWORD": [
+     "db-connection-pool#Symptoms 1.000",
+     "payment-duplicate-charge#Mitigation 1.000",
+     "db-connection-pool#Mitigation 1.000"
+    ],
+    "VECTOR": [
+     "kafka-consumer-lag#Mitigation 0.343",
+     "kafka-consumer-lag#Diagnosis 0.296",
+     "dns-resolution-failure#Symptoms 0.252"
+    ],
+    "HYBRID": [
+     "thread-pool-saturated#Mitigation 0.530",
+     "db-connection-pool#Mitigation 0.518",
+     "login-failures#Mitigation 0.510"
+    ]
+   },
+   "sharedWords": [
+    "second"
+   ]
+  },
+  {
+   "id": "q38",
+   "query": "when should the idempotency key be created",
+   "runbook": "payment-duplicate-charge",
+   "section": "Prevention",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": 2,
+    "HYBRID": 2
+   },
+   "top": {
+    "KEYWORD": [
+     "payment-duplicate-charge#Diagnosis 1.000",
+     "payment-duplicate-charge#Prevention 0.600",
+     "slow-query#Mitigation 0.400"
+    ],
+    "VECTOR": [
+     "payment-duplicate-charge#Diagnosis 0.526",
+     "payment-duplicate-charge#Prevention 0.358",
+     "dns-resolution-failure#Prevention 0.356"
+    ],
+    "HYBRID": [
+     "payment-duplicate-charge#Diagnosis 0.716",
+     "payment-duplicate-charge#Prevention 0.455",
+     "kafka-consumer-lag#Prevention 0.280"
+    ]
+   },
+   "sharedWords": [
+    "creat",
+    "idempotency",
+    "key"
+   ]
+  },
+  {
+   "id": "q39",
+   "query": "UnknownHostException when calling another service",
+   "runbook": "dns-resolution-failure",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "dns-resolution-failure#Symptoms 1.000",
+     "db-connection-pool#Prevention 0.750",
+     "jvm-out-of-memory#Java service killed for memory 0.500"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Symptoms 0.393",
+     "scheduled-job-stuck#Prevention 0.313",
+     "slow-query#Mitigation 0.292"
+    ],
+    "HYBRID": [
+     "dns-resolution-failure#Symptoms 0.636",
+     "db-connection-pool#Prevention 0.419",
+     "dns-resolution-failure#Service name cannot be resolved 0.321"
+    ]
+   },
+   "sharedWords": [
+    "call",
+    "servic",
+    "unknownhostexception"
+   ]
+  },
+  {
+   "id": "q40",
+   "query": "still failing although the address record is back",
+   "runbook": "dns-resolution-failure",
+   "section": "Mitigation",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": 4,
+    "VECTOR": 1,
+    "HYBRID": 2
+   },
+   "top": {
+    "KEYWORD": [
+     "dns-resolution-failure#Symptoms 1.000",
+     "deploy-rollback#Mitigation 1.000",
+     "login-failures#Diagnosis 0.667"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Mitigation 0.261",
+     "redis-outage#Mitigation 0.256",
+     "slow-query#Symptoms 0.253"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Mitigation 0.449",
+     "dns-resolution-failure#Mitigation 0.424",
+     "redis-outage#Mitigation 0.420"
+    ]
+   },
+   "sharedWords": [
+    "fail",
+    "record"
+   ]
+  },
+  {
+   "id": "q41",
+   "query": "it works with the number but not with the hostname",
+   "runbook": "dns-resolution-failure",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "scheduled-job-stuck#Symptoms 1.000",
+     "dns-resolution-failure#Symptoms 1.000",
+     "rate-limited-provider#Prevention 1.000"
+    ],
+    "VECTOR": [
+     "dns-resolution-failure#Symptoms 0.320",
+     "kafka-consumer-lag#Prevention 0.244",
+     "rate-limited-provider#Prevention 0.243"
+    ],
+    "HYBRID": [
+     "dns-resolution-failure#Symptoms 0.592",
+     "rate-limited-provider#Prevention 0.546",
+     "login-failures#Symptoms 0.520"
+    ]
+   },
+   "sharedWords": [
+    "work"
+   ]
+  },
+  {
+   "id": "q42",
+   "query": "compare replay positions in pg_stat_replication",
+   "runbook": "replication-lag",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "replication-lag#Diagnosis 1.000",
+     "db-connection-pool#Diagnosis 0.429",
+     "disk-full#Mitigation 0.286"
+    ],
+    "VECTOR": [
+     "replication-lag#Diagnosis 0.683",
+     "db-connection-pool#Diagnosis 0.375",
+     "deploy-rollback#Mitigation 0.258"
+    ],
+    "HYBRID": [
+     "replication-lag#Diagnosis 0.810",
+     "db-connection-pool#Diagnosis 0.396",
+     "slow-query#Symptoms 0.261"
+    ]
+   },
+   "sharedWords": [
+    "compar",
+    "pg",
+    "position",
+    "replay",
+    "replication",
+    "stat"
+   ]
+  },
+  {
+   "id": "q43",
+   "query": "I edited my profile and it shows the previous version",
+   "runbook": "replication-lag",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "deploy-rollback#Symptoms 1.000",
+     "deploy-rollback#Prevention 0.500",
+     "scheduled-job-stuck#Symptoms 0.500"
+    ],
+    "VECTOR": [
+     "disk-full#Diagnosis 0.306",
+     "tls-certificate-expired#Mitigation 0.285",
+     "payment-duplicate-charge#Diagnosis 0.278"
+    ],
+    "HYBRID": [
+     "deploy-rollback#Symptoms 0.528",
+     "slow-query#Diagnosis 0.324",
+     "deploy-rollback#Mitigation 0.274"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q44",
+   "query": "where should reads go when they must be fresh",
+   "runbook": "replication-lag",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "replication-lag#Mitigation 1.000",
+     "replication-lag#Read replica is behind the primary 0.667",
+     "kafka-consumer-lag#Mitigation 0.333"
+    ],
+    "VECTOR": [
+     "replication-lag#Mitigation 0.377",
+     "db-connection-pool#Symptoms 0.319",
+     "kafka-consumer-lag#Symptoms 0.260"
+    ],
+    "HYBRID": [
+     "replication-lag#Mitigation 0.626",
+     "replication-lag#Read replica is behind the primary 0.267",
+     "redis-outage#Symptoms 0.251"
+    ]
+   },
+   "sharedWords": [
+    "fresh",
+    "must",
+    "read"
+   ]
+  },
+  {
+   "id": "q45",
+   "query": "busy Tomcat threads equal the maximum",
+   "runbook": "thread-pool-saturated",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "thread-pool-saturated#Symptoms 1.000",
+     "thread-pool-saturated#Web server threads all busy 0.800",
+     "thread-pool-saturated#Diagnosis 0.400"
+    ],
+    "VECTOR": [
+     "thread-pool-saturated#Symptoms 0.633",
+     "thread-pool-saturated#Web server threads all busy 0.394",
+     "login-failures#Prevention 0.283"
+    ],
+    "HYBRID": [
+     "thread-pool-saturated#Symptoms 0.780",
+     "thread-pool-saturated#Web server threads all busy 0.557",
+     "thread-pool-saturated#Diagnosis 0.325"
+    ]
+   },
+   "sharedWords": [
+    "busy",
+    "equal",
+    "maximum",
+    "thread",
+    "tomcat"
+   ]
+  },
+  {
+   "id": "q46",
+   "query": "the whole site hangs yet the processor is nearly idle",
+   "runbook": "thread-pool-saturated",
+   "section": "Symptoms",
+   "split": "held-back",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": null
+   },
+   "top": {
+    "KEYWORD": [
+     "kafka-consumer-lag#Mitigation 1.000",
+     "db-connection-pool#Mitigation 1.000",
+     "kafka-consumer-lag#Symptoms 1.000"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Diagnosis 0.343",
+     "dns-resolution-failure#Diagnosis 0.314",
+     "thread-pool-saturated#Diagnosis 0.264"
+    ],
+    "HYBRID": [
+     "db-connection-pool#Diagnosis 0.606",
+     "tls-certificate-expired#Diagnosis 0.514",
+     "kafka-consumer-lag#Symptoms 0.465"
+    ]
+   },
+   "sharedWords": []
+  },
+  {
+   "id": "q47",
+   "query": "how to find which dependency all workers are waiting for",
+   "runbook": "thread-pool-saturated",
+   "section": "Diagnosis",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": null,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "thread-pool-saturated#Diagnosis 1.000",
+     "db-connection-pool#Symptoms 0.500",
+     "disk-full#Diagnosis 0.500"
+    ],
+    "VECTOR": [
+     "kafka-consumer-lag#Mitigation 0.440",
+     "db-connection-pool#Mitigation 0.361",
+     "jvm-out-of-memory#Mitigation 0.349"
+    ],
+    "HYBRID": [
+     "thread-pool-saturated#Diagnosis 0.538",
+     "deploy-rollback#Prevention 0.310",
+     "redis-outage#Mitigation 0.286"
+    ]
+   },
+   "sharedWords": [
+    "dependency",
+    "wait"
+   ]
+  },
+  {
+   "id": "q48",
+   "query": "the job started and never ended",
+   "runbook": "scheduled-job-stuck",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 1,
+    "VECTOR": 1,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "scheduled-job-stuck#Symptoms 1.000",
+     "scheduled-job-stuck#Nightly job did not finish 0.500",
+     "scheduled-job-stuck#Mitigation 0.500"
+    ],
+    "VECTOR": [
+     "scheduled-job-stuck#Symptoms 0.525",
+     "kafka-consumer-lag#Kafka consumer lag keeps growing 0.449",
+     "thread-pool-saturated#Prevention 0.420"
+    ],
+    "HYBRID": [
+     "scheduled-job-stuck#Symptoms 0.715",
+     "scheduled-job-stuck#Mitigation 0.321",
+     "scheduled-job-stuck#Nightly job did not finish 0.320"
+    ]
+   },
+   "sharedWords": [
+    "end",
+    "job",
+    "never",
+    "start"
+   ]
+  },
+  {
+   "id": "q49",
+   "query": "finance did not get their figures this morning",
+   "runbook": "scheduled-job-stuck",
+   "section": "Symptoms",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": 2,
+    "VECTOR": null,
+    "HYBRID": 1
+   },
+   "top": {
+    "KEYWORD": [
+     "scheduled-job-stuck#Prevention 1.000",
+     "scheduled-job-stuck#Symptoms 1.000"
+    ],
+    "VECTOR": [
+     "db-connection-pool#Prevention 0.404",
+     "disk-full#Mitigation 0.327",
+     "slow-query#Mitigation 0.300"
+    ],
+    "HYBRID": [
+     "scheduled-job-stuck#Symptoms 0.475",
+     "scheduled-job-stuck#Prevention 0.439",
+     "db-connection-pool#Prevention 0.242"
+    ]
+   },
+   "sharedWords": [
+    "morn"
+   ]
+  },
+  {
+   "id": "q50",
+   "query": "can I run the nightly job a second time without damage",
+   "runbook": "scheduled-job-stuck",
+   "section": "Mitigation",
+   "split": "tuning",
+   "rank": {
+    "KEYWORD": null,
+    "VECTOR": null,
+    "HYBRID": 10
+   },
+   "top": {
+    "KEYWORD": [
+     "scheduled-job-stuck#Nightly job did not finish 1.000",
+     "payment-duplicate-charge#Mitigation 0.500",
+     "scheduled-job-stuck#Prevention 0.500"
+    ],
+    "VECTOR": [
+     "redis-outage#Prevention 0.414",
+     "thread-pool-saturated#Mitigation 0.405",
+     "payment-duplicate-charge#Mitigation 0.387"
+    ],
+    "HYBRID": [
+     "scheduled-job-stuck#Nightly job did not finish 0.610",
+     "payment-duplicate-charge#Mitigation 0.432",
+     "redis-outage#Prevention 0.349"
+    ]
+   },
+   "sharedWords": [
+    "job"
+   ]
+  }
+ ]
+}
