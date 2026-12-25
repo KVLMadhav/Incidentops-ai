@@ -1,5 +1,7 @@
 # Final verification report
 
+> **Update 2026-12-25:** the rows about the browser walkthrough, load tests, query plans, Redis experiment and learned embeddings below are out of date. Current status: [progress.md](progress.md). Still not tested: a live AI provider.
+
 > **Update 2026-12-08:** GitHub Actions passed on commit `b5851d1`: backend build, unit and integration tests (PostgreSQL with pgvector, Kafka, Redis), frontend, config checks, and a Docker stack health check. This supersedes the matching NOT TESTED rows below. Still not tested: a live AI provider, a browser walkthrough and load tests.
 
 Date: 2026-12-07. Environment of this verification: Linux sandbox, Node 22, Java 21 JDK; **Maven Central blocked (403), no Docker daemon, no PostgreSQL/pgvector/Kafka/Redis, no k6, no browser**.
@@ -50,7 +52,7 @@ The backend now has 23 Java test classes: 14 earlier, 2 new integration classes 
 | pgvector/tsvector migration and indexes | IMPLEMENTED_NOT_FULLY_VERIFIED | SQL written; never applied |
 | Read-only AI investigation, AI-off behaviour, failure codes, provenance storage | IMPLEMENTED_NOT_FULLY_VERIFIED | code, `KnowledgeAndAiIT`, `AiDisabledIT` written; never run |
 | Live AI provider (`HttpAiModelClient`) | PARTIAL | written; never called; no live evidence exists |
-| Learned (semantic-model) embeddings | NOT_FOUND | only the local hashing embedding exists |
+| Learned embeddings | NOT_FOUND | only the local hashing embedding exists |
 | React routes, protected routes, role-aware UI, knowledge and AI screens | IMPLEMENTED_AND_VERIFIED (mocked) | F3 |
 | Docker/Compose (incl. pgvector image), CI | IMPLEMENTED_NOT_FULLY_VERIFIED | static checks pass; never run |
 | k6 scripts, SQL/Redis experiments | PARTIAL | written, parse-checked, never executed; no results |
@@ -59,7 +61,7 @@ The backend now has 23 Java test classes: 14 earlier, 2 new integration classes 
 
 ## Critical gaps and risks
 - **Backend unverified in this pass** (compile, tests, migrations, pgvector). Highest priority. Likely first-run problems: SQL in `KnowledgeService` (`websearch_to_tsquery` join form, `?::vector` casts), pgvector image build, HNSW with team filtering (with a few rows it is fine; at scale filtered HNSW queries can return fewer than K rows).
-- Default embedding is a hashing function, so "semantic" search is word and stem overlap, not meaning. This is disclosed in the UI docs and code.
+- Default embedding is a hashing function, so vector search is word and stem overlap, not meaning. This is disclosed in the UI docs and code.
 - UI tests mock the network; field-name drift between UI and API would not be caught by them. `KnowledgeAndAiIT` is the real check once it runs.
 - Session lives in memory: reload logs the user out (deliberate).
 - Only in-app notifications; no external delivery.

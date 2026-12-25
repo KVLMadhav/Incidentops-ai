@@ -84,6 +84,7 @@ jobs:
             ./scripts/start.sh > /tmp/start.log 2>&1 && echo "start.sh exit 0 after $(( $(date +%s) - start )) s (images built from nothing)"
             echo "health $(curl -fsS http://localhost:8080/actuator/health)"
             echo "frontend HTTP $(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)"
+            docker compose --profile embeddings pull -q ollama && echo "ollama image from compose.yaml pulled"
             password=$(sed -n 's/^BOOTSTRAP_ADMIN_PASSWORD=//p' .env)
             echo "administrator login HTTP $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "{\"email\":\"admin@incidentops.local\",\"password\":\"$password\"}" http://localhost:8080/api/v1/auth/login)"
           } | tee "$log"

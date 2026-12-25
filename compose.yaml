@@ -115,7 +115,7 @@ services:
   # Learned embeddings: docker compose --profile embeddings up -d --wait, then: docker compose exec ollama ollama pull nomic-embed-text
   ollama:
     restart: unless-stopped
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.26
     profiles: [embeddings]
     volumes:
       - ollama-models:/root/.ollama
