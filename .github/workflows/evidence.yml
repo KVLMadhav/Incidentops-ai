@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       tasks:
-        description: 'Space separated: walkthrough perf drill retrieval'
-        default: 'walkthrough perf drill retrieval'
+        description: 'Space separated: walkthrough perf drill retrieval investigations handover'
+        default: 'walkthrough perf drill retrieval investigations handover'
   push:
     branches: [evidence-and-evaluation]
     paths: ['.github/evidence-tasks']
@@ -25,7 +25,7 @@ jobs:
           TASKS: ${{ inputs.tasks }}
         run: |
           list="${TASKS:-$(cat .github/evidence-tasks)}"
-          echo "tasks=$(printf '%s' "$list" | tr -s ' \n' '\n' | grep -xE 'walkthrough|perf|drill|retrieval' | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+          echo "tasks=$(printf '%s' "$list" | tr -s ' \n' '\n' | grep -xE 'walkthrough|perf|drill|retrieval|investigations|handover' | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
   run:
     needs: pick
     runs-on: ubuntu-latest
@@ -41,6 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start the stack
+        if: matrix.task != 'handover'
         run: |
           free -g; nproc
           ./scripts/start.sh
@@ -67,6 +68,26 @@ jobs:
           docker compose exec -T ollama ollama --version
           docker compose exec -T ollama ollama pull nomic-embed-text 2>&1 | tail -1
           CASES=evals/starter ./evals/tune.sh
+      - name: Investigation harness with the fake provider (proves the harness, says nothing about a model)
+        if: matrix.task == 'investigations'
+        run: python3 evals/run_investigations.py --cases evals/starter --label starter-investigations-fake
+      - name: A fresh clone starts with the three README commands
+        if: matrix.task == 'handover'
+        run: |
+          log=$PWD/docs/performance/raw/fresh-clone.txt; branch=$GITHUB_REF_NAME
+          cd "$(mktemp -d)"
+          {
+            echo "date $(date -u +%FT%TZ), branch $branch, $RUN_LOCATION"
+            start=$(date +%s)
+            git clone -q --branch "$branch" "https://github.com/$GITHUB_REPOSITORY" incidentops-ai
+            cd incidentops-ai && echo "commit $(git rev-parse HEAD)"
+            ./scripts/start.sh > /tmp/start.log 2>&1 && echo "start.sh exit 0 after $(( $(date +%s) - start )) s (images built from nothing)"
+            echo "health $(curl -fsS http://localhost:8080/actuator/health)"
+            echo "frontend HTTP $(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)"
+            password=$(sed -n 's/^BOOTSTRAP_ADMIN_PASSWORD=//p' .env)
+            echo "administrator login HTTP $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "{\"email\":\"admin@incidentops.local\",\"password\":\"$password\"}" http://localhost:8080/api/v1/auth/login)"
+          } | tee "$log"
+          grep -q 'administrator login HTTP 200' "$log"
       - name: Logs on failure
         if: failure()
         run: |
