@@ -1,0 +1,41 @@
+=== row count before
+ count 
+-------
+ 50000
+(1 row)
+
+=== with index
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..284.72 rows=20 width=45) (actual time=0.180..2.170 rows=20 loops=1)
+   Buffers: shared hit=1666
+   ->  Index Scan using ix_incident_team_created on incidents  (cost=0.41..9069.85 rows=638 width=45) (actual time=0.179..2.166 rows=20 loops=1)
+         Index Cond: ((team_id)::text = '6d7088ea-ce4f-41cf-a9d5-87c58b47205b'::text)
+         Filter: (((status)::text = 'OPEN'::text) AND ((severity)::text = 'SEV1'::text))
+         Rows Removed by Filter: 1615
+         Buffers: shared hit=1666
+ Planning:
+   Buffers: shared hit=58
+ Planning Time: 0.468 ms
+ Execution Time: 2.197 ms
+(11 rows)
+
+BEGIN
+DROP INDEX
+=== without index (inside a transaction that is rolled back)
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..284.72 rows=20 width=45) (actual time=0.029..0.516 rows=20 loops=1)
+   Buffers: shared hit=1666
+   ->  Index Scan using ix_incident_team_created on incidents  (cost=0.41..9069.85 rows=638 width=45) (actual time=0.028..0.514 rows=20 loops=1)
+         Index Cond: ((team_id)::text = '6d7088ea-ce4f-41cf-a9d5-87c58b47205b'::text)
+         Filter: (((status)::text = 'OPEN'::text) AND ((severity)::text = 'SEV1'::text))
+         Rows Removed by Filter: 1615
+         Buffers: shared hit=1666
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.100 ms
+ Execution Time: 0.547 ms
+(11 rows)
+
+ROLLBACK
