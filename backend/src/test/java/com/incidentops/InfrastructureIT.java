@@ -144,6 +144,23 @@ class InfrastructureIT {
         }
     }
 
+    @Test void theSameEventDeliveredTwiceIsAppliedOnce() throws Exception {
+        var f = fixture();
+        var incident = create(f);
+        var event = outbox.findAll().stream().filter(e -> e.getAggregateId().equals(incident.id())).findFirst().orElseThrow();
+        String wire = json.writeValueAsString(new IncidentEvent(event.getId(), 1, event.getEventType(), f.team().getId(), incident.id(),
+            f.service().getId(), event.getCreatedAt(), java.time.Instant.now(), event.getId()));
+        double duplicatesBefore = metrics.counter("incidentops.consumer.duplicates").count();
+        for (int i = 0; i < 2; i++) kafka.send("incidentops.incidents.v1", incident.id(), wire).get(10, TimeUnit.SECONDS);
+        // The counter proves the second copy really reached the consumer; a zero-effect test could pass because nothing arrived.
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(
+            metrics.counter("incidentops.consumer.duplicates").count() - duplicatesBefore).isEqualTo(1));
+        for (String table : List.of("processed_events", "incident_notifications"))
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE event_id=?", Integer.class, event.getId())).as(table).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notification_deliveries d JOIN incident_notifications n ON n.id=d.notification_id WHERE n.event_id=?",
+            Integer.class, event.getId())).isEqualTo(1);
+    }
+
     @Test void realRedisCachesThenRefreshesAfterExpiryAndRevocationStillWins() {
         var f = fixture();
         String key = "incidentops:v1:team:" + f.team().getId() + ":summary";

@@ -36,8 +36,12 @@ public class AiInvestigationService {
     public record SourceView(String chunkId, String documentId, String documentTitle, int documentVersion, String heading,
                              String excerpt, int rank, double keywordScore, double vectorScore, double score) { }
     public record InvestigationView(String id, String incidentId, String status, String provider, String model, boolean fakeProvider,
-                                    String promptVersion, Instant createdAt, String errorCode, Map<String, Object> result, List<SourceView> sources) { }
-    public record Status(boolean enabled, String provider, String model, boolean fakeProvider, String embeddingModel, int embeddingDimension) { }
+                                    String promptVersion, Instant createdAt, String errorCode, Map<String, Object> result, List<SourceView> sources,
+                                    Integer inputTokens, Integer outputTokens, Long latencyMs) { }
+    /** Usage of the model call behind an investigation; NONE when no call finished. */
+    private record Usage(Integer inputTokens, Integer outputTokens, Long latencyMs) { static final Usage NONE = new Usage(null, null, null); }
+    public record Status(boolean enabled, String provider, String model, boolean fakeProvider, String embeddingModel, int embeddingDimension,
+                         int chunkMaxChars, double hybridKeywordWeight) { }
 
     private final TeamService teams;
     private final JdbcTemplate jdbc;
@@ -62,7 +66,8 @@ public class AiInvestigationService {
 
     public Status status(String actor, String team) {
         teams.requireMembership(actor, team);
-        return new Status(enabled, model.providerName(), model.modelName(), model.isFake(), embedder.modelName(), embedder.dimension());
+        return new Status(enabled, model.providerName(), model.modelName(), model.isFake(), embedder.modelName(), embedder.dimension(),
+            knowledge.chunkMaxChars(), knowledge.hybridKeywordWeight());
     }
 
     public InvestigationView investigate(String actor, String team, String incidentId) {
@@ -96,13 +101,13 @@ public class AiInvestigationService {
             hits = knowledge.retrieve(team, serviceId, text, HybridRanker.Mode.HYBRID, TOP_K, InvestigationPrompt.MAX_EXCERPT);
         } catch (ApiException e) {
             if ("QUERY_NOT_SEARCHABLE".equals(e.code()) || "INVALID_QUERY".equals(e.code())) hits = List.of();
-            else { store(team, incidentId, actor, "FAILED", "RETRIEVAL_FAILED", null, List.of()); outcome("retrieval_failed", started); throw e; }
+            else { store(team, incidentId, actor, "FAILED", "RETRIEVAL_FAILED", null, List.of(), Usage.NONE); outcome("retrieval_failed", started); throw e; }
         }
         if (hits.isEmpty()) {
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("summary", "No authorized knowledge matched this incident, so no analysis was produced.");
             result.put("missingEvidence", List.of("No runbook or knowledge document in this team and service scope matched the incident text."));
-            String id = store(team, incidentId, actor, "INSUFFICIENT_EVIDENCE", null, result, List.of());
+            String id = store(team, incidentId, actor, "INSUFFICIENT_EVIDENCE", null, result, List.of(), Usage.NONE);
             outcome("insufficient_evidence", started);
             return load(team, id);
         }
@@ -113,9 +118,16 @@ public class AiInvestigationService {
         String system = InvestigationPrompt.system(), user = InvestigationPrompt.user(facts, sources);
 
         String raw = null;
+        Usage usage = Usage.NONE;
         AiModelClient.AiProviderException failure = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            try { raw = model.complete(system, user); failure = null; break; }
+            long asked = System.nanoTime();
+            try {
+                AiModelClient.Reply reply = model.complete(system, user);
+                raw = reply.text(); failure = null;
+                usage = new Usage(reply.inputTokens(), reply.outputTokens(), java.time.Duration.ofNanos(System.nanoTime() - asked).toMillis());
+                break;
+            }
             catch (AiModelClient.AiProviderException e) {
                 failure = e;
                 metrics.counter("incidentops.ai.provider.errors", "kind", e.kind().name()).increment();
@@ -126,7 +138,7 @@ public class AiInvestigationService {
             String code = switch (failure.kind()) {
                 case TIMEOUT -> "AI_TIMEOUT"; case RATE_LIMITED -> "AI_RATE_LIMITED"; case NOT_CONFIGURED -> "AI_NOT_CONFIGURED";
                 case DISABLED -> "AI_DISABLED"; case UNAVAILABLE -> "AI_PROVIDER_ERROR"; };
-            store(team, incidentId, actor, "FAILED", code, null, hits);
+            store(team, incidentId, actor, "FAILED", code, null, hits, usage);
             outcome("provider_error", started);
             HttpStatus status = switch (failure.kind()) {
                 case TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT; case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
@@ -151,12 +163,13 @@ public class AiInvestigationService {
         }
         if (problem != null) {
             metrics.counter("incidentops.ai.validation.failures", "kind", "CITATION_INVALID".equals(problem) ? "citation" : "schema").increment();
-            store(team, incidentId, actor, "FAILED", problem, null, hits);
+            store(team, incidentId, actor, "FAILED", problem, null, hits, usage);
             outcome("invalid_output", started);
             throw new ApiException(HttpStatus.BAD_GATEWAY, "AI_" + problem, "The AI reply failed validation and was discarded");
         }
-        String id = store(team, incidentId, actor, "COMPLETED", null, parsed, hits);
-        outcome("completed", started);
+        boolean refused = InvestigationValidator.isRefusal(parsed);
+        String id = store(team, incidentId, actor, refused ? "INSUFFICIENT_EVIDENCE" : "COMPLETED", null, parsed, hits, usage);
+        outcome(refused ? "insufficient_evidence" : "completed", started);
         log.info("ai investigation completed incident={} sources={} fake={}", incidentId, hits.size(), model.isFake());
         return load(team, id);
     }
@@ -169,15 +182,16 @@ public class AiInvestigationService {
         return ids.stream().map(id -> load(team, id)).toList();
     }
 
-    private String store(String team, String incident, String actor, String status, String errorCode, Map<String, Object> result, List<KnowledgeService.Hit> hits) {
+    private String store(String team, String incident, String actor, String status, String errorCode, Map<String, Object> result, List<KnowledgeService.Hit> hits, Usage usage) {
         String id = UUID.randomUUID().toString();
         String resultJson = null;
         try { resultJson = result == null ? null : json.writeValueAsString(result); } catch (JsonProcessingException e) { throw new IllegalStateException(e); }
         final String stored = resultJson;
         Timestamp now = Timestamp.from(clock.instant());
         tx.executeWithoutResult(s -> {
-            jdbc.update("INSERT INTO ai_investigations(id,team_id,incident_id,requested_by,status,provider,model,fake_provider,prompt_version,result_json,error_code,retrieved_count,created_at,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                id, team, incident, actor, status, model.providerName(), model.modelName(), model.isFake(), InvestigationPrompt.VERSION, stored, errorCode, hits.size(), now, now);
+            jdbc.update("INSERT INTO ai_investigations(id,team_id,incident_id,requested_by,status,provider,model,fake_provider,prompt_version,result_json,error_code,retrieved_count,created_at,completed_at,input_tokens,output_tokens,latency_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                id, team, incident, actor, status, model.providerName(), model.modelName(), model.isFake(), InvestigationPrompt.VERSION, stored, errorCode, hits.size(), now, now,
+                usage.inputTokens(), usage.outputTokens(), usage.latencyMs());
             for (int i = 0; i < hits.size(); i++) {
                 var h = hits.get(i);
                 jdbc.update("INSERT INTO ai_investigation_sources(investigation_id,chunk_id,rank_no,keyword_score,vector_score,hybrid_score,document_version) VALUES (?,?,?,?,?,?,?)",
@@ -200,7 +214,8 @@ public class AiInvestigationService {
                 rs.getString("heading"), cut(rs.getString("content"), 300), rs.getInt("rank_no"), rs.getDouble("keyword_score"), rs.getDouble("vector_score"), rs.getDouble("hybrid_score")), id, team);
         return new InvestigationView(id, (String) r.get("incident_id"), (String) r.get("status"), (String) r.get("provider"), (String) r.get("model"),
             (Boolean) r.get("fake_provider"), (String) r.get("prompt_version"), ((java.sql.Timestamp) r.get("created_at")).toInstant(),
-            (String) r.get("error_code"), result, sources);
+            (String) r.get("error_code"), result, sources,
+            (Integer) r.get("input_tokens"), (Integer) r.get("output_tokens"), (Long) r.get("latency_ms"));
     }
 
     private void outcome(String outcome, long startedNanos) {

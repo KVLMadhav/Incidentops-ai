@@ -31,10 +31,16 @@ public class AiConfig {
                                       @Value("${app.ai.http.base-url:}") String baseUrl,
                                       @Value("${app.ai.http.api-key:}") String apiKey,
                                       @Value("${app.ai.http.model:}") String model,
+                                      @Value("${app.ai.anthropic.base-url:https://api.anthropic.com}") String anthropicUrl,
+                                      @Value("${app.ai.anthropic.api-key:}") String anthropicKey,
+                                      @Value("${app.ai.anthropic.model:}") String anthropicModel,
+                                      @Value("${app.ai.anthropic.effort:}") String effort,
+                                      @Value("${app.ai.anthropic.max-tokens:8000}") int maxTokens,
                                       @Value("${app.ai.timeout-ms:20000}") long timeoutMs, ObjectMapper json) {
         return switch (provider.toLowerCase()) {
             case "fake" -> new FakeAiModelClient();
             case "http" -> new HttpAiModelClient(baseUrl, apiKey, model, Duration.ofMillis(timeoutMs), json);
+            case "anthropic" -> new AnthropicModelClient(anthropicUrl, anthropicKey, anthropicModel, effort, maxTokens, Duration.ofMillis(timeoutMs), json);
             default -> new DisabledAiModelClient();
         };
     }

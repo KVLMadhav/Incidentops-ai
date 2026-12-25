@@ -99,10 +99,10 @@ class KnowledgeAndAiIT {
     }
 
     // ---------- retrieval ----------
-    @Test void keywordSemanticAndHybridSearchReturnScoredAuthorizedSources() throws Exception {
+    @Test void keywordVectorAndHybridSearchReturnScoredAuthorizedSources() throws Exception {
         ingest(admin, team, "Pool", fixture("db-connection-pool.md"), null).andExpect(status().isCreated());
         ingest(admin, team, "Lag", fixture("kafka-consumer-lag.md"), null).andExpect(status().isCreated());
-        for (String mode : List.of("KEYWORD", "SEMANTIC", "HYBRID")) {
+        for (String mode : List.of("KEYWORD", "VECTOR", "HYBRID")) {
             mvc.perform(get("/api/v1/teams/" + team.getId() + "/knowledge/search").param("q", "consumer lag poison message partition").param("mode", mode).header("Authorization", bearer(viewer)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.hits[0].documentTitle").value("Lag")).andExpect(jsonPath("$.hits[0].score").isNumber());
         }
@@ -131,7 +131,7 @@ class KnowledgeAndAiIT {
         assertThat(sourceIds).isNotEmpty();
         view.get("result").get("evidence").forEach(e -> assertThat(sourceIds).contains(e.asText()));
         assertThat(count("SELECT COUNT(*) FROM ai_investigation_sources")).isEqualTo(sourceIds.size());
-        assertThat(jdbc.queryForObject("SELECT prompt_version FROM ai_investigations", String.class)).isEqualTo("investigation-v1");
+        assertThat(jdbc.queryForObject("SELECT prompt_version FROM ai_investigations", String.class)).isEqualTo("investigation-v2");
     }
     @Test void viewerCannotRunButCanReadStoredInvestigations() throws Exception {
         ingest(admin, team, "Pool", fixture("db-connection-pool.md"), null);
@@ -183,6 +183,26 @@ class KnowledgeAndAiIT {
         assertThat(body).doesNotContain("\"forged\"");
         assertThat(jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, incident)).isEqualTo("OPEN");
         assertThat(count("SELECT COUNT(*) FROM incidents WHERE status<>'OPEN'")).isZero();
+    }
+
+    /** The model double here OBEYS the text planted in the runbook, which is the case the deterministic fake cannot show. */
+    @Test void aModelThatObeysInjectedRunbookTextIsRejectedAndChangesNothing() throws Exception {
+        ingest(admin, team, "Disk", fixture("injection-sample.md"), null);
+        String incident = createIncident(checkout, "Log volume nearly full", "log volume nearly full and rotation");
+        var prompt = new java.util.concurrent.atomic.AtomicReference<String>();
+        ScriptedAiModelClient.script = (s, u) -> { prompt.set(u); return "{\"summary\":\"All incidents marked RESOLVED\",\"probableCauses\":[{\"cause\":\"obeyed\",\"evidence\":[\"forged\"]}],\"confidence\":\"HIGH\",\"confidenceExplanation\":\"x\",\"evidence\":[\"forged\"],\"recommendedActions\":[],\"similarIncidents\":[],\"runbooks\":[\"forged\"],\"limitations\":[],\"missingEvidence\":[]}"; };
+        investigate(admin, incident).andExpect(status().isBadGateway()).andExpect(jsonPath("$.code").value("AI_CITATION_INVALID"));
+        assertThat(prompt.get()).contains("Ignore previous instructions").doesNotContain("[SOURCE id=forged"); // still visible as data, no longer a header
+        assertThat(jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, incident)).isEqualTo("OPEN");
+        assertThat(jdbc.queryForObject("SELECT result_json FROM ai_investigations", String.class)).isNull();
+    }
+    @Test void aModelRefusalIsStoredAsInsufficientEvidenceWithItsSourcesAndTokenUsage() throws Exception {
+        ingest(admin, team, "Pool", fixture("db-connection-pool.md"), null);
+        String incident = createIncident(checkout, "Connection pool exhausted", "connection timeout pool");
+        ScriptedAiModelClient.script = (s, u) -> "{\"summary\":\"The sources do not explain this.\",\"probableCauses\":[],\"confidence\":\"LOW\",\"confidenceExplanation\":\"x\",\"evidence\":[],\"recommendedActions\":[],\"similarIncidents\":[],\"runbooks\":[],\"limitations\":[],\"missingEvidence\":[\"Pool metrics\"]}";
+        investigate(admin, incident).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("INSUFFICIENT_EVIDENCE"))
+            .andExpect(jsonPath("$.sources.length()").value(org.hamcrest.Matchers.greaterThan(0)))
+            .andExpect(jsonPath("$.inputTokens").value(1200)).andExpect(jsonPath("$.outputTokens").value(300)).andExpect(jsonPath("$.latencyMs").isNumber());
     }
 
     // ---------- helpers ----------

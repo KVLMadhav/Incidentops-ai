@@ -48,7 +48,7 @@ class PublishingMigrationTest {
             """, event, team, incident, created);
 
         var current = Flyway.configure().dataSource(database).load();
-        assertThat(current.migrate().migrationsExecuted).isEqualTo(5);
+        assertThat(current.migrate().migrationsExecuted).isEqualTo(6);
         assertThat(jdbc.queryForObject("SELECT version FROM incidents WHERE id=?", Long.class, incident)).isEqualTo(7L);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sla_instances WHERE incident_id=?", Long.class, incident)).isEqualTo(1L);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM incident_sla_targets WHERE incident_id=?", Long.class, incident)).isEqualTo(3L);

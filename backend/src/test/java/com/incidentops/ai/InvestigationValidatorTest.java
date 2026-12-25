@@ -36,6 +36,18 @@ class InvestigationValidatorTest {
         assertTrue(p.contains("confidence must be LOW, MEDIUM or HIGH"));
         assertTrue(p.contains("evidence must cite at least one retrieved source"));
     }
+    @Test void acceptsAnExplicitNotEnoughEvidenceReplyOnlyWhenItSaysWhatIsMissing() {
+        Map<String, Object> m = valid(); m.put("probableCauses", List.of()); m.put("evidence", List.of()); m.put("runbooks", List.of()); m.put("confidence", "LOW");
+        assertEquals(List.of(), check(m));
+        assertTrue(InvestigationValidator.isRefusal(m));
+        assertFalse(InvestigationValidator.isRefusal(valid()));
+        m.put("missingEvidence", List.of());
+        assertTrue(check(m).contains("a reply without a cause must say what evidence is missing"));
+    }
+    @Test void rejectsACauseWithoutItsOwnCitation() {
+        Map<String, Object> m = valid(); m.put("probableCauses", List.of(Map.of("cause", "guess", "evidence", List.of())));
+        assertTrue(check(m).contains("each probable cause must cite at least one retrieved source"));
+    }
     @Test void rejectsUnknownSimilarIncident() { Map<String, Object> m = valid(); m.put("similarIncidents", List.of("INC-999")); assertFalse(check(m).isEmpty()); }
     @Test void rejectsOverlongText() { Map<String, Object> m = valid(); m.put("summary", "x".repeat(2001)); assertFalse(check(m).isEmpty()); }
 }
