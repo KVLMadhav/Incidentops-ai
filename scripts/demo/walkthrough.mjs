@@ -21,7 +21,7 @@ const team = await post('/teams', { name: 'Demo ' + new Date().toISOString().sli
 await post(`/teams/${team.id}/services`, { name: 'Checkout API', description: 'Takes payments' }, token);
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
-const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }); page.setDefaultTimeout(15000);
 const pageErrors = []; page.on('pageerror', e => pageErrors.push(String(e)));
 const steps = [];
 async function step(title, action, { shot = true, full = false } = {}) {
@@ -45,14 +45,14 @@ await step(`Shorten the SEV1 acknowledge deadline to ${ACK_SECONDS} seconds, so 
   await form.getByRole('button', { name: 'Publish next version' }).click(); await text('SEV1 · version 2 · Active'); return 'SEV1 policy version 2 is active; version 1 is kept';
 });
 await step('Submit an alert', async () => {
-  await menu('Alerts'); await page.getByRole('link', { name: 'Submit alert' }).click();
+  await menu('Alerts'); await page.getByRole('link', { name: 'Submit alert' }).click(); await page.getByRole('heading', { name: 'Submit alert' }).waitFor();
   await page.getByLabel('Service').selectOption({ label: 'Checkout API' }); await page.getByLabel('Title').fill('Connection pool exhausted');
   await page.getByLabel('Description').fill('connection is not available, request timed out'); await page.getByLabel('Severity').selectOption('SEV1');
   await page.getByLabel('Source').fill('prometheus'); await page.getByLabel('External alert ID').fill('demo-1'); await button('Submit alert').click();
   await page.getByRole('heading', { name: 'Alerts' }).waitFor(); await text('SEV1 · prometheus · demo-1'); return 'The alert is listed';
 });
 await step('Create an incident from that alert', async () => {
-  await menu('Incidents'); await page.getByRole('link', { name: 'Create incident' }).click();
+  await menu('Incidents'); await page.getByRole('link', { name: 'Create incident' }).click(); await page.getByRole('heading', { name: 'Create incident' }).waitFor();
   await page.getByLabel('Service').selectOption({ label: 'Checkout API' }); await page.getByLabel('Title').fill('Checkout cannot reach the database');
   await page.getByLabel('Description').fill('connection is not available, request timed out'); await page.getByLabel('Severity').selectOption('SEV1');
   await page.getByLabel('Related alert').selectOption({ label: 'Connection pool exhausted' }); await button('Create incident').click();

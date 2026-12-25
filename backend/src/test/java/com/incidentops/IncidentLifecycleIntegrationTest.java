@@ -330,7 +330,7 @@ class IncidentLifecycleIntegrationTest {
   createIncident(List.of());
   var redis=Mockito.mock(org.springframework.data.redis.core.StringRedisTemplate.class);
   Mockito.when(redis.opsForValue()).thenThrow(new org.springframework.data.redis.RedisConnectionFailureException("offline"));
-  var reads=new TeamReadService(teamService,jdbc,java.time.Clock.systemUTC(),new ReliabilityCache(redis,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),true));
+  var reads=new TeamReadService(teamService,jdbc,java.time.Clock.systemUTC(),new ReliabilityCache(redis,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),true,5000));
   assertThat(reads.summary(viewer.getId(),team.getId()).total()).isEqualTo(1);
   Mockito.clearInvocations(redis);
   org.assertj.core.api.Assertions.assertThatThrownBy(()->reads.summary(outsider.getId(),team.getId()))
@@ -473,7 +473,7 @@ class IncidentLifecycleIntegrationTest {
   var redis=Mockito.mock(org.springframework.data.redis.core.StringRedisTemplate.class);
   @SuppressWarnings("unchecked") var values=(org.springframework.data.redis.core.ValueOperations<String,String>)Mockito.mock(org.springframework.data.redis.core.ValueOperations.class);
   Mockito.when(redis.opsForValue()).thenReturn(values);Mockito.clearInvocations(redis);
-  var cache=new ReliabilityCache(redis,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),true);
+  var cache=new ReliabilityCache(redis,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),true,5000);
   var tx=new org.springframework.transaction.support.TransactionTemplate(transactionManager);
   tx.execute(status->{cache.putAfterCommit("test-key",Map.of("ok",true));cache.invalidateAfterCommit(team.getId(),"incident");Mockito.verifyNoInteractions(redis,values);status.setRollbackOnly();return null;});
   Mockito.verifyNoInteractions(redis,values);

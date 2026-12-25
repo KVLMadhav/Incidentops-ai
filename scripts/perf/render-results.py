@@ -18,7 +18,7 @@ def row(title, name, tag):
 
 
 env = load("environment")
-lines = [f"Machine: {env['cpu']}, {env['cores']} cores, {env['ramGiB']} GiB RAM, {env['where']}; Docker may use {env['dockerMemoryGiB']} GiB. {env['note'][0].upper() + env['note'][1:]}.",
+lines = [f"Machine: {env['cpu']}, {env['cores']} cores, {env['ramGiB']} GiB RAM, {env['where']}; Docker may use {env['dockerMemoryGiB']} GiB.",
          f"Data: {env['incidentRows']:,} incidents and {env['slaTargetRows']:,} SLA targets in one team. {env['k6'].split(' (')[0]}. Date: {env['date']}.", "",
          "| Scenario | p50 | p95 | p99 | max | Requests in the whole run | Failed | File |", "|---|---|---|---|---|---|---|---|",
          row("Login (5 users)", "login", "login"), row("Incident list, first page (10 users)", "incidents", "incident_list"),
@@ -26,7 +26,7 @@ lines = [f"Machine: {env['cpu']}, {env['cores']} cores, {env['ramGiB']} GiB RAM,
          row("Alert submission (5 users)", "alerts", "alert_submit"), "",
          "Redis experiment, dashboard summary with 10 users:", "",
          "| Redis | p50 | p95 | p99 | max | Requests in the whole run | Failed | File |", "|---|---|---|---|---|---|---|---|",
-         row("Running", "dashboard-redis-up", "dashboard"), row("Stopped", "dashboard-redis-down", "dashboard")]
+         row("Running", "dashboard-redis-up", "dashboard"), row("Stopped, before the cache pause was added (commit `b876134`)", "dashboard-redis-down-before-fix", "dashboard"), row("Stopped, now", "dashboard-redis-down", "dashboard")]
 text = DOC.read_text()
 new = re.sub(r"(<!-- generated:start -->\n).*?(<!-- generated:end -->)", lambda m: m.group(1) + "\n".join(lines) + "\n" + m.group(2), text, flags=re.S)
 assert "generated:start" in text, "results.md needs the generated markers"

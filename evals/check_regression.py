@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Fails when a new retrieval run is worse than the saved baseline by more than the tolerance. Free: no model is called."""
+"""Fails when a new retrieval run is worse than the saved baseline by more than the tolerance. Free: no model is called.
+
+The tolerance is 0.08 because identical runs differ: equal keyword scores are ordered by a random chunk id. Ten saved runs with the
+same keyword settings gave recall@5 from 0.68 to 0.74. So this check catches a broken index or query, not a small loss of quality.
+"""
 import argparse, json, sys
 
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument("baseline"); p.add_argument("candidate"); p.add_argument("--tolerance", type=float, default=0.02)
+p.add_argument("baseline"); p.add_argument("candidate"); p.add_argument("--tolerance", type=float, default=0.08)
 a = p.parse_args()
 old, new = (json.load(open(f)) for f in (a.baseline, a.candidate))
 if old["casesDigest"] != new["casesDigest"]:
