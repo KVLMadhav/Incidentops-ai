@@ -1,0 +1,103 @@
+name: Evidence
+# Runs the slow scripts whose raw output is kept in the repository: walkthrough, load test, reliability drill, retrieval evaluation.
+# No task here calls a paid API. Results are committed to the branch the workflow runs on.
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: 'Space separated: walkthrough perf drill retrieval investigations handover'
+        default: 'walkthrough perf drill retrieval investigations handover'
+permissions:
+  contents: read
+concurrency: evidence-${{ github.ref }}
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      tasks: ${{ steps.pick.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          TASKS: ${{ inputs.tasks }}
+        run: |
+          list="$TASKS"
+          echo "tasks=$(printf '%s' "$list" | tr -s ' \n' '\n' | grep -xE 'walkthrough|perf|drill|retrieval|investigations|handover' | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+  run:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.pick.outputs.tasks) }}
+    env:
+      RUN_LOCATION: GitHub Actions runner (ubuntu-latest)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        if: matrix.task != 'handover'
+        run: |
+          free -g; nproc
+          ./scripts/start.sh
+      - name: Walkthrough
+        if: matrix.task == 'walkthrough'
+        run: cd scripts/demo && npm ci --no-audit --no-fund && npm run walkthrough
+      - name: Load test
+        if: matrix.task == 'perf'
+        run: |
+          curl -fsSL https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz | sudo tar -xz -C /usr/local/bin --strip-components=1 k6-v1.3.0-linux-amd64/k6
+          bash scripts/perf/measure.sh
+      - name: Reliability drill
+        if: matrix.task == 'drill'
+        run: |
+          code=0
+          python3 scripts/drill/reliability_drill.py --stop kafka --alerts 600 --outage 45 || code=1
+          python3 scripts/drill/reliability_drill.py --stop kafka --alerts 600 --outage 240 --label kafka-long || code=1
+          python3 scripts/drill/reliability_drill.py --stop redis --alerts 600 --outage 30 || code=1
+          exit $code
+      - name: Retrieval evaluation
+        if: matrix.task == 'retrieval'
+        run: |
+          docker compose --profile embeddings up -d --no-build --wait ollama
+          docker compose exec -T ollama ollama --version
+          docker compose exec -T ollama ollama pull nomic-embed-text 2>&1 | tail -1
+          CASES=evals/starter ./evals/tune.sh
+      - name: Investigation harness with the fake provider (proves the harness, says nothing about a model)
+        if: matrix.task == 'investigations'
+        run: python3 evals/run_investigations.py --cases evals/starter --label starter-investigations-fake
+      - name: A fresh clone starts with the three README commands
+        if: matrix.task == 'handover'
+        run: |
+          log=$PWD/docs/performance/raw/fresh-clone.txt; branch=$GITHUB_REF_NAME
+          cd "$(mktemp -d)"
+          {
+            echo "date $(date -u +%FT%TZ), branch $branch, $RUN_LOCATION"
+            start=$(date +%s)
+            git clone -q --branch "$branch" "https://github.com/$GITHUB_REPOSITORY" incidentops-ai
+            cd incidentops-ai && echo "commit $(git rev-parse HEAD)"
+            ./scripts/start.sh > /tmp/start.log 2>&1 && echo "start.sh exit 0 after $(( $(date +%s) - start )) s (images built from nothing)"
+            echo "health $(curl -fsS http://localhost:8080/actuator/health)"
+            echo "frontend HTTP $(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)"
+            docker compose --profile embeddings pull -q ollama && echo "ollama image from compose.yaml pulled"
+            password=$(sed -n 's/^BOOTSTRAP_ADMIN_PASSWORD=//p' .env)
+            echo "administrator login HTTP $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "{\"email\":\"admin@incidentops.local\",\"password\":\"$password\"}" http://localhost:8080/api/v1/auth/login)"
+          } | tee "$log"
+          grep -q 'administrator login HTTP 200' "$log"
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=80 api
+      - name: Save the evidence
+        if: always()
+        run: |
+          rm -rf evals/__pycache__ scripts/drill/__pycache__
+          git config user.name KVLMadhav
+          git config user.email 100959422+KVLMadhav@users.noreply.github.com
+          git add docs evals
+          git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+          git commit -m "Save ${{ matrix.task }} evidence from Actions run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep $((i * 5)); done; exit 1

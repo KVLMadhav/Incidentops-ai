@@ -1,0 +1,140 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "login 200": {
+                            "name": "login 200",
+                            "path": "::setup::login 200",
+                            "id": "647055af8ffe21e58084ae4b140cdda0",
+                            "passes": 1,
+                            "fails": 0
+                        }
+                    }
+            }
+        },
+        "checks": {
+            "summary 200": {
+                "name": "summary 200",
+                "path": "::summary 200",
+                "id": "ef4cc48a6fc47f68a64672f955fbd56d",
+                "passes": 1696,
+                "fails": 0
+            }
+        }
+    },
+    "metrics": {
+        "http_req_duration{name:dashboard}": {
+            "p(50)": 167.083036,
+            "p(95)": 294.18826650000005,
+            "p(99)": 373.9717824499999,
+            "max": 475.360221,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "checks": {
+            "passes": 1697,
+            "fails": 0,
+            "value": 1
+        },
+        "iteration_duration": {
+            "p(50)": 167.3365415,
+            "p(95)": 294.38103674999996,
+            "p(99)": 374.17990719999995,
+            "max": 475.744615
+        },
+        "http_req_duration": {
+            "p(50)": 167.149933,
+            "p(95)": 294.1789568,
+            "p(99)": 373.95593095999993,
+            "max": 475.360221
+        },
+        "http_req_receiving": {
+            "p(50)": 0.119485,
+            "p(95)": 0.8684873999999981,
+            "p(99)": 2.6091080399999997,
+            "max": 5.621625
+        },
+        "http_req_sending": {
+            "p(50)": 0.015964,
+            "p(95)": 0.03367179999999998,
+            "p(99)": 0.054717279999999965,
+            "max": 3.105074
+        },
+        "http_req_waiting": {
+            "p(50)": 166.874999,
+            "p(95)": 293.9077191999999,
+            "p(99)": 371.65546819999986,
+            "max": 474.852907
+        },
+        "http_reqs": {
+            "count": 1697,
+            "rate": 55.86041773356677
+        },
+        "http_req_blocked": {
+            "p(99)": 0.15813039999999962,
+            "max": 0.759153,
+            "p(50)": 0.004006,
+            "p(95)": 0.006213799999999997
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1697,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 916921,
+            "rate": 30182.433758797746
+        },
+        "vus": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "http_req_connecting": {
+            "p(99)": 0.11136723999999996,
+            "max": 0.708689,
+            "p(50)": 0,
+            "p(95)": 0
+        },
+        "iterations": {
+            "count": 1696,
+            "rate": 55.827500575208745
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 475.360221,
+            "p(50)": 167.149933,
+            "p(95)": 294.1789568,
+            "p(99)": 373.95593095999993
+        },
+        "http_req_tls_handshaking": {
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "data_sent": {
+            "count": 948301,
+            "rate": 31215.37418807254
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhNzQyNzYyNS04YjY5LTQzNTUtOTFmZC1lOTYxZjFhOTVlNjAiLCJhdWQiOiJpbmNpZGVudC1vcHMtYXBpIiwibmJmIjoxNzk4MTg0NzcyLCJpc3MiOiJpbmNpZGVudC1vcHMiLCJleHAiOjE3OTgxODU2NzIsImlhdCI6MTc5ODE4NDc3MiwianRpIjoiOTg2ZTJjZjAtNDU2YS00MTBiLTlmYzAtN2UwZDYyNjI0ZjM4Iiwic2lkIjoiNTJmZjhlNzgtM2ZlOS00NTExLWFhYjQtYzk1N2M3NTYyM2VjIn0.jZpkKq-s_EfuDdTxfWMZQetdZvzYtSeluSYZBTlEFhI"
+    }
+}

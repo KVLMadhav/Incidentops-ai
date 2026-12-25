@@ -157,6 +157,15 @@ describe('knowledge base', () => {
     await user.click(screen.getByRole('button', { name: 'Save document' }));
     expect(await screen.findByText('Saved version 1 with 3 chunks.')).toBeInTheDocument();
   });
+  test('vector search sends the VECTOR mode and an embedding outage says keyword search still works', async () => {
+    open('/knowledge'); const user = await signIn();
+    await user.type(await screen.findByLabelText('Query'), 'pool');
+    await user.selectOptions(screen.getByLabelText('Mode'), 'VECTOR');
+    failNext = p => p.endsWith('/knowledge/search'); failNext.status = 503; failNext.body = { code: 'EMBEDDING_UNAVAILABLE', message: 'x' };
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Keyword search still works');
+    expect(calls.at(-1).query).toContain('mode=VECTOR');
+  });
   test('viewer sees no add form', async () => {
     role = 'VIEWER'; userRole = 'VIEWER'; open('/knowledge'); await signIn();
     expect(await screen.findByText(/can search and read documents/)).toBeInTheDocument();
@@ -173,6 +182,13 @@ describe('AI investigation', () => {
     expect(screen.getByText(/Recommended actions \(advisory only/)).toBeInTheDocument();
     expect(screen.getByText('No metrics supplied')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pool runbook' })).toHaveAttribute('href', '/knowledge?doc=d1');
+  });
+  test('a refusal with sources is explained as no supported cause, not as missing documents', async () => {
+    investigations = [{ ...makeInvestigation(), status: 'INSUFFICIENT_EVIDENCE', result: { summary: 'The sources do not explain this.', probableCauses: [], missingEvidence: ['Pool metrics'] } }];
+    open('/ai-investigation?incident=i1'); await signIn();
+    expect(await screen.findByText(/read the sources below and found no supported cause/)).toBeInTheDocument();
+    expect(screen.queryByText(/No authorized knowledge matched/)).toBeNull();
+    expect(screen.getByText('Pool metrics')).toBeInTheDocument();
   });
   test('AI disabled: explains it, offers no run button, rest of the app still works', async () => {
     aiEnabled = false; open('/ai-investigation?incident=i1'); const user = await signIn();

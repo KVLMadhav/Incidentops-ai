@@ -12,9 +12,9 @@ public class ScriptedAiModelClient implements AiModelClient {
     @Override public String providerName() { return "fake"; }
     @Override public String modelName() { return "scripted-test-double"; }
     @Override public boolean isFake() { return true; }
-    @Override public String complete(String system, String user) throws AiProviderException {
+    @Override public Reply complete(String system, String user) throws AiProviderException {
         calls++;
         Script s = script;
-        return s == null ? fake.complete(system, user) : s.run(system, user);
+        return s == null ? fake.complete(system, user) : new Reply(s.run(system, user), 1200, 300);
     }
 }

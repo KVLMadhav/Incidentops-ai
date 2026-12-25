@@ -1,0 +1,17 @@
+ setseed 
+---------
+ 
+(1 row)
+
+SELECT 50000
+INSERT 0 50000
+INSERT 0 150000
+ANALYZE
+ANALYZE
+    status     | count 
+---------------+-------
+ CLOSED        | 44955
+ INVESTIGATING |  2556
+ OPEN          |  2489
+(3 rows)
+

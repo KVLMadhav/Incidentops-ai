@@ -10,6 +10,9 @@ public final class InvestigationValidator {
 
     private InvestigationValidator() { }
 
+    /** True when a valid reply offers no cause, meaning the model said the sources are not enough. */
+    public static boolean isRefusal(Map<String, Object> validReply) { return validReply.get("probableCauses") instanceof List<?> l && l.isEmpty(); }
+
     /** @return an empty list when valid, otherwise one readable problem per issue */
     public static List<String> validate(Map<String, Object> json, Set<String> allowedSourceIds, Set<String> allowedIncidentNumbers) {
         List<String> problems = new ArrayList<>();
@@ -22,7 +25,6 @@ public final class InvestigationValidator {
         Object conf = json.get("confidence");
         if (!(conf instanceof String c) || !CONFIDENCE.contains(c)) problems.add("confidence must be LOW, MEDIUM or HIGH");
         List<String> evidence = ids(json.get("evidence"), "evidence", allowedSourceIds, problems);
-        if (evidence.isEmpty()) problems.add("evidence must cite at least one retrieved source");
         ids(json.get("runbooks"), "runbooks", allowedSourceIds, problems);
         strings(json.get("recommendedActions"), "recommendedActions", 10, 500, problems);
         strings(json.get("limitations"), "limitations", 10, 500, problems);
@@ -33,11 +35,14 @@ public final class InvestigationValidator {
         if (!(causes instanceof List<?> list)) problems.add("probableCauses must be an array");
         else {
             if (list.size() > 10) problems.add("probableCauses has more than 10 items");
+            // An answer needs evidence. The only reply allowed to cite nothing is an explicit "not enough evidence" that names what is missing.
+            if (!list.isEmpty() && evidence.isEmpty()) problems.add("evidence must cite at least one retrieved source");
+            if (list.isEmpty() && json.get("missingEvidence") instanceof List<?> missing && missing.isEmpty()) problems.add("a reply without a cause must say what evidence is missing");
             for (Object o : list) {
                 if (!(o instanceof Map<?, ?> m) || !(m.get("cause") instanceof String cause) || cause.isBlank() || cause.length() > 500) {
                     problems.add("each probable cause needs a cause string up to 500 characters"); continue; }
                 for (Object k : m.keySet()) if (!"cause".equals(k) && !"evidence".equals(k)) problems.add("unexpected key in probable cause: " + k);
-                ids(m.get("evidence"), "probableCauses.evidence", allowedSourceIds, problems);
+                if (ids(m.get("evidence"), "probableCauses.evidence", allowedSourceIds, problems).isEmpty()) problems.add("each probable cause must cite at least one retrieved source");
             }
         }
         return problems;

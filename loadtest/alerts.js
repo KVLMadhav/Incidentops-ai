@@ -1,6 +1,6 @@
 // Submits alerts with unique external ids. Writes data: use a disposable local database, never a shared one.
 import http from 'k6/http'; import { check } from 'k6'; import { BASE, login, auth, thresholds } from './common.js';
-export const options = { vus: 5, duration: '30s', thresholds };
+export const options = { vus: 5, duration: '30s', thresholds: thresholds('alert_submit') };
 export function setup() { return { token: login() }; }
 export default function (data) {
   const body = { serviceId: __ENV.SERVICE_ID, source: 'k6', externalAlertId: `k6-${__VU}-${__ITER}-${Date.now()}`,

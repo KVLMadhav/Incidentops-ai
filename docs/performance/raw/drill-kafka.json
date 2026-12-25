@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-25T07:34:06Z",
+ "commit": "b8761341a4717e7224b6ba8109cd4eccf8241810",
+ "machine": {
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cores": 4,
+  "ramGiB": 15.6,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "where": "GitHub Actions runner (ubuntu-latest)"
+ },
+ "stopped": "kafka",
+ "outageSeconds": 45.2,
+ "alertsSent": 600,
+ "alertsPerSecond": 10,
+ "alertsAccepted": 600,
+ "eventsExpected": 610,
+ "atEndOfOutage": {
+  "created": 610,
+  "published": 160,
+  "outboxDeadLettered": 0,
+  "pending": 450,
+  "consumed": 160,
+  "maxAttempts": 1,
+  "notifications": 160,
+  "eventsWithTwoNotifications": 0
+ },
+ "afterRecovery": {
+  "created": 610,
+  "published": 610,
+  "outboxDeadLettered": 0,
+  "pending": 0,
+  "consumed": 610,
+  "maxAttempts": 2,
+  "notifications": 610,
+  "eventsWithTwoNotifications": 0
+ },
+ "secondsToDrain": 27.3,
+ "replayed": 0,
+ "afterReplay": {
+  "created": 610,
+  "published": 610,
+  "outboxDeadLettered": 0,
+  "pending": 0,
+  "consumed": 610,
+  "maxAttempts": 2,
+  "notifications": 610,
+  "eventsWithTwoNotifications": 0
+ },
+ "secondsToDrainReplay": 0,
+ "newRecordsInKafkaDeadLetterTopic": 0,
+ "requestLatency": {
+  "before": {
+   "requests": 151,
+   "failed": 0,
+   "p50Ms": 14.4,
+   "p95Ms": 26.2
+  },
+  "outage": {
+   "requests": 449,
+   "failed": 0,
+   "p50Ms": 10.1,
+   "p95Ms": 13.3
+  },
+  "after": {
+   "requests": 0,
+   "failed": 0,
+   "p50Ms": 0,
+   "p95Ms": 0
+  }
+ },
+ "failures": [],
+ "lostEvents": 0,
+ "unaccountedAfterRecovery": 0
+}

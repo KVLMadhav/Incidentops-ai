@@ -31,7 +31,7 @@ public final class HttpAiModelClient implements AiModelClient {
     @Override public String modelName() { return model; }
     @Override public boolean isFake() { return false; }
 
-    @Override public String complete(String systemPrompt, String userPrompt) throws AiProviderException {
+    @Override public Reply complete(String systemPrompt, String userPrompt) throws AiProviderException {
         if (baseUrl.isBlank() || apiKey.isBlank() || model.isBlank())
             throw new AiProviderException(AiProviderException.Kind.NOT_CONFIGURED, "Live AI provider is not fully configured");
         try {
@@ -44,9 +44,9 @@ public final class HttpAiModelClient implements AiModelClient {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 429) throw new AiProviderException(AiProviderException.Kind.RATE_LIMITED, "Provider rate limit reached");
             if (response.statusCode() >= 400) throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Provider returned HTTP " + response.statusCode());
-            JsonNode content = json.readTree(response.body()).path("choices").path(0).path("message").path("content");
+            JsonNode reply = json.readTree(response.body()), usage = reply.path("usage"), content = reply.path("choices").path(0).path("message").path("content");
             if (!content.isTextual() || content.asText().isBlank()) throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Provider returned no content");
-            return content.asText();
+            return new Reply(content.asText(), tokens(usage, "prompt_tokens"), tokens(usage, "completion_tokens"));
         } catch (HttpTimeoutException e) {
             throw new AiProviderException(AiProviderException.Kind.TIMEOUT, "Provider did not answer in time");
         } catch (InterruptedException e) {
@@ -56,4 +56,6 @@ public final class HttpAiModelClient implements AiModelClient {
             throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Provider could not be reached");
         }
     }
+
+    private static Integer tokens(JsonNode usage, String field) { return usage.path(field).isInt() ? usage.path(field).asInt() : null; }
 }

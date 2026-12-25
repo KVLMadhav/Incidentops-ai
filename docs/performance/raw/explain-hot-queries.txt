@@ -1,0 +1,75 @@
+=== incident list, first page (GET /incidents)
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..3.94 rows=20 width=349) (actual time=0.046..0.170 rows=20 loops=1)
+   Buffers: shared hit=23
+   ->  Index Scan using ix_incident_team_created on incidents  (cost=0.41..8819.85 rows=50000 width=349) (actual time=0.044..0.166 rows=20 loops=1)
+         Index Cond: ((team_id)::text = '70900260-7151-4d49-897d-afc62d447edc'::text)
+         Buffers: shared hit=23
+ Planning:
+   Buffers: shared hit=201
+ Planning Time: 1.448 ms
+ Execution Time: 0.206 ms
+(9 rows)
+
+=== incident list, total for the pager (GET /incidents)
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2602.00..2602.01 rows=1 width=8) (actual time=11.651..11.651 rows=1 loops=1)
+   Buffers: shared hit=1852
+   ->  Seq Scan on incidents  (cost=0.00..2477.00 rows=50000 width=37) (actual time=0.005..9.640 rows=50000 loops=1)
+         Filter: ((team_id)::text = '70900260-7151-4d49-897d-afc62d447edc'::text)
+         Buffers: shared hit=1852
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.113 ms
+ Execution Time: 11.669 ms
+(9 rows)
+
+=== dashboard, active incidents (GET /summary)
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1212.85..1212.86 rows=1 width=8) (actual time=5.784..5.784 rows=1 loops=1)
+   Buffers: shared hit=50
+   ->  Index Only Scan using ix_incident_team_filter on incidents  (cost=0.29..1200.29 rows=5023 width=0) (actual time=5.041..5.586 rows=5045 loops=1)
+         Index Cond: (team_id = '70900260-7151-4d49-897d-afc62d447edc'::text)
+         Filter: ((status)::text <> ALL ('{RESOLVED,CLOSED}'::text[]))
+         Rows Removed by Filter: 44955
+         Heap Fetches: 0
+         Buffers: shared hit=50
+ Planning:
+   Buffers: shared hit=53
+ Planning Time: 0.758 ms
+ Execution Time: 5.808 ms
+(12 rows)
+
+=== dashboard, late SLA targets (GET /summary)
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=7282.05..7282.06 rows=1 width=8) (actual time=30.687..36.716 rows=1 loops=1)
+   Buffers: shared hit=3917
+   ->  Gather  (cost=7281.94..7282.05 rows=1 width=8) (actual time=30.264..36.710 rows=2 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=3917
+         ->  Partial Aggregate  (cost=6281.94..6281.95 rows=1 width=8) (actual time=26.995..26.997 rows=1 loops=2)
+               Buffers: shared hit=3917
+               ->  Parallel Hash Join  (cost=2587.30..6208.52 rows=29368 width=0) (actual time=12.736..26.564 rows=7370 loops=2)
+                     Hash Cond: ((s.incident_id)::text = (i.id)::text)
+                     Buffers: shared hit=3917
+                     ->  Parallel Seq Scan on incident_sla_targets s  (cost=0.00..3544.12 rows=29368 width=37) (actual time=0.007..10.879 rows=7370 loops=2)
+                           Filter: (((completed_at IS NULL) OR (completed_at > due_at)) AND (due_at < now()))
+                           Rows Removed by Filter: 67630
+                           Buffers: shared hit=2000
+                     ->  Parallel Hash  (cost=2219.65..2219.65 rows=29412 width=37) (actual time=11.987..11.988 rows=25000 loops=2)
+                           Buckets: 65536  Batches: 1  Memory Usage: 4064kB
+                           Buffers: shared hit=1852
+                           ->  Parallel Seq Scan on incidents i  (cost=0.00..2219.65 rows=29412 width=37) (actual time=0.010..5.977 rows=25000 loops=2)
+                                 Filter: ((team_id)::text = '70900260-7151-4d49-897d-afc62d447edc'::text)
+                                 Buffers: shared hit=1852
+ Planning:
+   Buffers: shared hit=151
+ Planning Time: 1.074 ms
+ Execution Time: 36.783 ms
+(25 rows)
+

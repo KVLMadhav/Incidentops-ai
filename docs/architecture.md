@@ -1,7 +1,7 @@
 # Architecture and diagrams
 
 Names below are taken from the code (classes under `backend/src/main/java/com/incidentops`, tables from `db/migration`).
-Diagrams were drawn by reading the code and migrations; the system was not started to confirm them.
+Diagrams were drawn by reading the code and migrations. The main flow was later confirmed in a [browser walkthrough](demo-walkthrough.md) and a [reliability drill](performance/results.md#reliability-drill).
 Diagrams marked **PROPOSED** describe something that does not exist yet.
 
 ## System architecture
@@ -22,7 +22,7 @@ flowchart TB
   security["security: SecurityConfig, SessionAuthentication"] --> controller
   controller["controller / identity.team / catalog / incident controllers"] --> service
   service["AuthService, UserService, TeamService, ServiceCatalogService, IncidentService, IncidentLifecycleService, SlaService, SLAPolicyService"] --> repo["Spring Data repositories"]
-  repo --> db[("PostgreSQL via Flyway V1-V6, V9, V10")]
+  repo --> db[("PostgreSQL via Flyway V1-V6, V9-V14")]
   service --> outbox["OutboxEvent table"]
   outbox --> events["events: OutboxPublisher, NotificationListener, NotificationService, NotificationDeliveryWorker, InAppDeliveryAdapter"]
   service --> cache["ReliabilityCache (Redis, falls back to database)"]
@@ -119,15 +119,15 @@ No email or Slack adapter exists.
 ## Knowledge retrieval and AI investigation
 ```mermaid
 flowchart LR
-  doc["runbook (.md/.txt)"] --> ingest["KnowledgeService.ingest: TextChunker + HashingEmbeddingClient"]
-  ingest --> store[("knowledge_documents / knowledge_chunks (embedding vector(64), search_vector tsvector)")]
+  doc["runbook (.md/.txt)"] --> ingest["KnowledgeService.ingest: TextChunker + EmbeddingClient (hashing | ollama)"]
+  ingest --> store[("knowledge_documents / knowledge_chunks (embedding vector(64) or embedding_768 vector(768), search_vector tsvector)")]
   q["search or incident text"] --> scope["WHERE team_id, active, service scope"]
   scope --> kw["keyword: websearch_to_tsquery + ts_rank_cd"]
   scope --> vec["vector: embedding <=> query (cosine)"]
   store --> kw & vec
-  kw & vec --> rank["HybridRanker 0.4 keyword + 0.6 vector"]
+  kw & vec --> rank["HybridRanker: configurable keyword share, default 0.4"]
   rank --> hits["authorized hits with scores"]
-  hits --> prompt["InvestigationPrompt (data fenced)"] --> model["AiModelClient (fake | http | disabled)"]
+  hits --> prompt["InvestigationPrompt (data fenced)"] --> model["AiModelClient (fake | http | anthropic | disabled)"]
   model --> check["InvestigationValidator: schema + every citation in retrieved set"]
   check --> saved[("ai_investigations + ai_investigation_sources")]
 ```

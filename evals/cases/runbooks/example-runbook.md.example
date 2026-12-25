@@ -1,0 +1,9 @@
+# Short title of the problem
+## Symptoms
+What the on-call person sees: exact error text, which metric moves, who is affected.
+## Diagnosis
+The checks that tell this cause apart from similar ones, in order.
+## Mitigation
+The action that stops the damage, and the action that looks right but makes it worse.
+## Prevention
+What stops it from happening again.

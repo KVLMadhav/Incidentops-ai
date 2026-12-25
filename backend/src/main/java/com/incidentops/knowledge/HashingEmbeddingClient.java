@@ -5,8 +5,8 @@ import java.util.Set;
 
 /**
  * Deterministic local embedding: hashes words and character trigrams into a fixed number of buckets and L2-normalises.
- * Texts that share words or word stems get similar vectors. It is NOT a learned semantic model; it needs no network or key,
- * so tests and demos are repeatable. Replace it behind {@link EmbeddingClient} for real semantic search.
+ * Texts that share words or word stems get similar vectors. It is NOT a learned model and does not understand meaning; it needs no network or key,
+ * so tests and demos are repeatable. {@link OllamaEmbeddingClient} is the learned alternative.
  */
 public final class HashingEmbeddingClient implements EmbeddingClient {
     public static final String MODEL = "local-hashing-v1";

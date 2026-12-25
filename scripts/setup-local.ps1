@@ -18,6 +18,8 @@ $lines = @(
     'BOOTSTRAP_ADMIN_EMAIL=admin@incidentops.local'
     "BOOTSTRAP_ADMIN_PASSWORD=$(New-HexSecret)"
     'CORS_ALLOWED_ORIGINS=http://localhost:5173'
+    'AI_ENABLED=true'
+    'AI_PROVIDER=fake'
 )
 [IO.File]::WriteAllLines($envPath, $lines)
 Write-Output 'Created .env with unique local credentials. Read the admin password there; do not commit it.'

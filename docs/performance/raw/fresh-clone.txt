@@ -1,0 +1,7 @@
+date 2026-12-25T07:51:11Z, branch evidence-and-evaluation, GitHub Actions runner (ubuntu-latest)
+commit 83d345e5a53c7f2358a797de4e5c548ec628ed88
+start.sh exit 0 after 81 s (images built from nothing)
+health {"status":"UP"}
+frontend HTTP 200
+ollama image from compose.yaml pulled
+administrator login HTTP 200

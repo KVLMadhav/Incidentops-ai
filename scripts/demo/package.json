@@ -1,0 +1,7 @@
+{
+  "name": "incidentops-walkthrough",
+  "private": true,
+  "type": "module",
+  "scripts": { "walkthrough": "node walkthrough.mjs" },
+  "dependencies": { "playwright-core": "1.66.1" }
+}

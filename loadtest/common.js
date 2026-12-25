@@ -11,4 +11,6 @@ export function login() {
 }
 export const auth = token => ({ headers: { ...json, Authorization: `Bearer ${token}` } });
 // Thresholds make a failing run exit non-zero. They are targets to adjust, not measured results.
-export const thresholds = { http_req_failed: ['rate<0.01'], http_req_duration: ['p(95)<800'] };
+// One threshold per request name also makes k6 report that request on its own, so the login in setup() does not blur the numbers.
+export const thresholds = (...names) => Object.fromEntries([['http_req_failed', ['rate<0.01']],
+  ...names.map(name => [`http_req_duration{name:${name}}`, ['p(95)<800']])]);

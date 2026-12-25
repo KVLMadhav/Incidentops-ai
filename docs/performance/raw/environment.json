@@ -1,0 +1,14 @@
+{
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "cores": 4,
+ "ramGiB": 15.6,
+ "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+ "where": "GitHub Actions runner (ubuntu-latest)",
+ "dockerMemoryGiB": 15.6,
+ "incidentRows": 50000,
+ "slaTargetRows": 150000,
+ "k6": "k6 v1.3.0 (commit/5870e99ae8, go1.25.1, linux/amd64)",
+ "date": "2026-12-25T07:43:08Z",
+ "commit": "8f72c3f80e5f143a8f23f6300b0e9e986f5ecbab",
+ "note": "k6 and all containers share this machine"
+}

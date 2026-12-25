@@ -12,3 +12,6 @@
 .tools/
 
 /docs/previews/
+
+__pycache__/
+/evals/runs/ci-check*

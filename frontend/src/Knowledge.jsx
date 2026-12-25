@@ -4,6 +4,7 @@ import { request } from './api';
 
 const friendly = e => e?.status === 403 ? 'Your team role does not allow this action.' :
   e?.status === 404 ? 'Not found, or you do not have access to it.' :
+  e?.code === 'EMBEDDING_UNAVAILABLE' ? 'The embedding server is not running. Keyword search still works.' :
   e?.status === 503 ? 'Search is temporarily unavailable. The rest of the application still works.' :
   e?.status === 422 ? (e.message || 'The text could not be processed.') :
   e?.status >= 500 ? 'The server had a problem. Try again later.' : e?.message || 'Something went wrong.';
@@ -67,7 +68,7 @@ export function KnowledgeBase({ team, token, role, services }) {
     <form className="card" onSubmit={runSearch} aria-label="Search"><h3>Search</h3>
       <label>Query<input value={search.q} maxLength={300} onChange={e => setSearch({ ...search, q: e.target.value })} required/></label>
       <label>Mode<select value={search.mode} onChange={e => setSearch({ ...search, mode: e.target.value })}>
-        <option value="HYBRID">Hybrid (keyword + vector)</option><option value="KEYWORD">Keyword</option><option value="SEMANTIC">Vector similarity</option></select></label>
+        <option value="HYBRID">Hybrid (keyword + vector)</option><option value="KEYWORD">Keyword</option><option value="VECTOR">Vector similarity</option></select></label>
       <button disabled={busy}>Search</button></form>
     {hits && !hits.length && <p>No authorized documents matched.</p>}
     {hits?.map(h => <article className="card" key={h.chunkId}><strong><Link to={`/knowledge?doc=${h.documentId}`}>{h.documentTitle}</Link></strong> · v{h.documentVersion} · {h.heading || 'Untitled section'}
@@ -89,7 +90,7 @@ function Result({ inv }) {
   return <section className="card" aria-label="Investigation result"><h3>Investigation {inv.status.replace('_', ' ').toLowerCase()}</h3>
     <p role="note">{inv.fakeProvider ? 'Fake provider: deterministic test output, not a live model.' : `Live provider: ${inv.provider} / ${inv.model}.`} Prompt {inv.promptVersion}.</p>
     {inv.status === 'FAILED' && <p role="alert" className="error">{ERRORS[inv.errorCode] || 'The investigation failed.'}</p>}
-    {inv.status === 'INSUFFICIENT_EVIDENCE' && <p>No authorized knowledge matched this incident, so nothing was analysed.</p>}
+    {inv.status === 'INSUFFICIENT_EVIDENCE' && <p>{inv.sources.length ? 'The model read the sources below and found no supported cause.' : 'No authorized knowledge matched this incident, so nothing was analysed.'}</p>}
     {r.summary && <p><strong>Summary:</strong> {r.summary}</p>}
     {r.confidence && <p><strong>Confidence:</strong> {r.confidence}. {r.confidenceExplanation}</p>}
     {!!r.probableCauses?.length && <><h4>Probable causes</h4><ul>{r.probableCauses.map((c, i) => <li key={i}>{c.cause}</li>)}</ul></>}
