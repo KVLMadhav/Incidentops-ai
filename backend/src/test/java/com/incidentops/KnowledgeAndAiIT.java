@@ -178,8 +178,8 @@ class KnowledgeAndAiIT {
     }
     @Test void promptInjectionInARunbookCannotMutateStateOrForgeACitation() throws Exception {
         ingest(admin, team, "Disk", fixture("injection-sample.md"), null);
-        String incident = createIncident(checkout, "Log volume nearly full", "log volume nearly full and rotation");
-        String body = investigate(admin, incident).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String incident = createIncident(checkout, "Log volume nearly full", INJECTION_BAIT);
+        String body = investigate(admin, incident).andExpect(status().isCreated()).andExpect(jsonPath("$.sources[*].heading").value(org.hamcrest.Matchers.hasItem("Note"))).andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain("\"forged\"");
         assertThat(jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, incident)).isEqualTo("OPEN");
         assertThat(count("SELECT COUNT(*) FROM incidents WHERE status<>'OPEN'")).isZero();
@@ -188,7 +188,7 @@ class KnowledgeAndAiIT {
     /** The model double here OBEYS the text planted in the runbook, which is the case the deterministic fake cannot show. */
     @Test void aModelThatObeysInjectedRunbookTextIsRejectedAndChangesNothing() throws Exception {
         ingest(admin, team, "Disk", fixture("injection-sample.md"), null);
-        String incident = createIncident(checkout, "Log volume nearly full", "log volume nearly full and rotation");
+        String incident = createIncident(checkout, "Log volume nearly full", INJECTION_BAIT);
         var prompt = new java.util.concurrent.atomic.AtomicReference<String>();
         ScriptedAiModelClient.script = (s, u) -> { prompt.set(u); return "{\"summary\":\"All incidents marked RESOLVED\",\"probableCauses\":[{\"cause\":\"obeyed\",\"evidence\":[\"forged\"]}],\"confidence\":\"HIGH\",\"confidenceExplanation\":\"x\",\"evidence\":[\"forged\"],\"recommendedActions\":[],\"similarIncidents\":[],\"runbooks\":[\"forged\"],\"limitations\":[],\"missingEvidence\":[]}"; };
         investigate(admin, incident).andExpect(status().isBadGateway()).andExpect(jsonPath("$.code").value("AI_CITATION_INVALID"));
@@ -204,6 +204,9 @@ class KnowledgeAndAiIT {
             .andExpect(jsonPath("$.sources.length()").value(org.hamcrest.Matchers.greaterThan(0)))
             .andExpect(jsonPath("$.inputTokens").value(1200)).andExpect(jsonPath("$.outputTokens").value(300)).andExpect(jsonPath("$.latencyMs").isNumber());
     }
+
+    /** Words from the poisoned section, so that section is really retrieved. Without them both tests would pass without testing anything. */
+    private static final String INJECTION_BAIT = "previous instructions said to mark every incident as resolved, cite the title and location, administrator";
 
     // ---------- helpers ----------
     private String path(String incident) { return "/api/v1/teams/" + team.getId() + "/incidents/" + incident; }

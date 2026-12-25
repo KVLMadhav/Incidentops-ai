@@ -31,7 +31,7 @@ public class NotificationService {
         Integer exists=jdbc.queryForObject("SELECT COUNT(*) FROM processed_events WHERE consumer_name='notifications-v1' AND event_id=?",Integer.class,event.eventId());
         if(exists!=null&&exists>0){
             metrics.counter("incidentops.consumer.duplicates").increment();
-            org.slf4j.LoggerFactory.getLogger(getClass()).atInfo().addKeyValue("correlationId",event.correlationId()).addKeyValue("eventId",event.eventId()).log("Duplicate event ignored");return;
+            org.slf4j.LoggerFactory.getLogger(getClass()).atInfo().addKeyValue("eventId",event.eventId()).log("Duplicate event ignored");return;
         }
         Timestamp now=Timestamp.from(clock.instant());
         // Marker first, effect second; both roll back if any later step fails.
@@ -52,7 +52,7 @@ public class NotificationService {
             VALUES (?,?,'IN_APP',?,'PENDING',?,?)
             """,delivery,notification,target,now,now);
         evidence.record(event.incidentId(),"NOTIFICATION_QUEUED","notification="+notification+" delivery="+delivery+" event="+event.eventId(),event.correlationId());
-        org.slf4j.LoggerFactory.getLogger(getClass()).atInfo().addKeyValue("correlationId",event.correlationId())
+        org.slf4j.LoggerFactory.getLogger(getClass()).atInfo() // correlationId is already in the logging context (see NotificationListener); adding it twice makes the JSON encoder drop the line
             .addKeyValue("eventId",event.eventId()).addKeyValue("notificationId",notification).addKeyValue("deliveryId",delivery).log("Notification queued for local in-app delivery");
     }
     private static void validate(IncidentEvent e) {
