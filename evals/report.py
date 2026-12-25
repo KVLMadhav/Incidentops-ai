@@ -28,11 +28,13 @@ for title, label in dict([("Hashing vectors, original settings", a.before), ("Le
         v = r["metrics"]["held-back"][mode]
         out.append(f"| {title} | {mode} | {v['recallAt5']:.3f} | {v['mrr']:.3f} | `evals/runs/{label}.json` |")
 out += ["", "One query is worth 0.067 of recall on 15 queries, so small differences mean nothing.", "",
-        "## Tuning, on the other 35 queries (hybrid mode)", "", "| Embedding | Chunk size | Keyword weight | recall@5 | MRR |", "|---|---|---|---|---|"]
+        "## Tuning, on the other 35 queries (hybrid mode)", "", "| Embedding | Chunk size | Chunks made | Keyword weight | recall@5 | MRR |", "|---|---|---|---|---|---|"]
 for r in sorted(runs.values(), key=lambda r: (r["config"]["embeddingModel"], r["config"]["chunkMaxChars"], r["config"]["hybridKeywordWeight"])):
     c, v = r["config"], r["metrics"]["tuning"]["HYBRID"]
-    out.append(f"| {c['embeddingModel']} | {c['chunkMaxChars']} | {c['hybridKeywordWeight']} | {v['recallAt5']:.3f} | {v['mrr']:.3f} |")
+    out.append(f"| {c['embeddingModel']} | {c['chunkMaxChars']} | {c['chunks'] or 'same documents, re-embedded'} | {c['hybridKeywordWeight']} | {v['recallAt5']:.3f} | {v['mrr']:.3f} |")
 c = chosen["config"]
+if len({r["config"]["chunks"] for r in runs.values() if r["config"]["chunks"]}) == 1 and len({r["config"]["chunkMaxChars"] for r in runs.values()}) > 1:
+    out += ["", "Every chunk size produced the same number of chunks: all sections are shorter than the smallest size, so **these cases say nothing about chunk size**. Longer runbooks are needed for that."]
 out += ["", f"Chosen: chunk size {c['chunkMaxChars']}, keyword weight {c['hybridKeywordWeight']}.", "",
         "## Queries that share no word with their section", "",
         "Rank of the correct section; `-` means it was not in the first 10. This is the test of meaning: keyword search has nothing to match in the right section.", "",

@@ -24,18 +24,20 @@ One query is worth 0.067 of recall on 15 queries, so small differences mean noth
 
 ## Tuning, on the other 35 queries (hybrid mode)
 
-| Embedding | Chunk size | Keyword weight | recall@5 | MRR |
-|---|---|---|---|---|
-| local-hashing-v1 | 800 | 0.4 | 0.771 | 0.666 |
-| ollama/nomic-embed-text | 400 | 0.4 | 0.886 | 0.776 |
-| ollama/nomic-embed-text | 800 | 0.0 | 0.943 | 0.891 |
-| ollama/nomic-embed-text | 800 | 0.1 | 0.914 | 0.837 |
-| ollama/nomic-embed-text | 800 | 0.2 | 0.886 | 0.781 |
-| ollama/nomic-embed-text | 800 | 0.3 | 0.886 | 0.780 |
-| ollama/nomic-embed-text | 800 | 0.4 | 0.886 | 0.776 |
-| ollama/nomic-embed-text | 800 | 0.5 | 0.886 | 0.774 |
-| ollama/nomic-embed-text | 800 | 0.6 | 0.857 | 0.772 |
-| ollama/nomic-embed-text | 1200 | 0.4 | 0.886 | 0.776 |
+| Embedding | Chunk size | Chunks made | Keyword weight | recall@5 | MRR |
+|---|---|---|---|---|---|
+| local-hashing-v1 | 800 | 75 | 0.4 | 0.771 | 0.666 |
+| ollama/nomic-embed-text | 400 | 75 | 0.4 | 0.886 | 0.776 |
+| ollama/nomic-embed-text | 800 | 75 | 0.0 | 0.943 | 0.891 |
+| ollama/nomic-embed-text | 800 | 75 | 0.1 | 0.914 | 0.837 |
+| ollama/nomic-embed-text | 800 | 75 | 0.2 | 0.886 | 0.781 |
+| ollama/nomic-embed-text | 800 | 75 | 0.3 | 0.886 | 0.780 |
+| ollama/nomic-embed-text | 800 | same documents, re-embedded | 0.4 | 0.886 | 0.776 |
+| ollama/nomic-embed-text | 800 | 75 | 0.5 | 0.886 | 0.774 |
+| ollama/nomic-embed-text | 800 | 75 | 0.6 | 0.857 | 0.772 |
+| ollama/nomic-embed-text | 1200 | 75 | 0.4 | 0.886 | 0.776 |
+
+Every chunk size produced the same number of chunks: all sections are shorter than the smallest size, so **these cases say nothing about chunk size**. Longer runbooks are needed for that.
 
 Chosen: chunk size 800, keyword weight 0.0.
 

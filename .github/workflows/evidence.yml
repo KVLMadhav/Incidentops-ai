@@ -7,9 +7,6 @@ on:
       tasks:
         description: 'Space separated: walkthrough perf drill retrieval investigations handover'
         default: 'walkthrough perf drill retrieval investigations handover'
-  push:
-    branches: [evidence-and-evaluation]
-    paths: ['.github/evidence-tasks']
 permissions:
   contents: read
 concurrency: evidence-${{ github.ref }}
@@ -24,7 +21,7 @@ jobs:
         env:
           TASKS: ${{ inputs.tasks }}
         run: |
-          list="${TASKS:-$(cat .github/evidence-tasks)}"
+          list="$TASKS"
           echo "tasks=$(printf '%s' "$list" | tr -s ' \n' '\n' | grep -xE 'walkthrough|perf|drill|retrieval|investigations|handover' | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
   run:
     needs: pick
