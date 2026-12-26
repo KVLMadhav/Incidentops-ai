@@ -1,0 +1,1 @@
+{"source":"prometheus","externalId":"pay-1002","service":"payment-api","alertType":"high-error-rate","severity":1,"message":"Error rate is 31%"}

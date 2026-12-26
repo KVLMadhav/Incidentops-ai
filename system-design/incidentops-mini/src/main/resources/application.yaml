@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: incidentops-mini
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/incidentops}
+    username: ${DB_USER:incidentops}
+    password: ${DB_PASSWORD:incidentops}
+    hikari:
+      maximum-pool-size: 10
+      # The default wait is 30 seconds. A monitoring tool is better off hearing "try again" quickly.
+      connection-timeout: 3000
+  sql:
+    init:
+      # schema.sql uses IF NOT EXISTS, so running it on every start is safe.
+      mode: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

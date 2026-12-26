@@ -1,0 +1,1 @@
+{"source":"prometheus","externalId":"pay-1001","service":"payment-api","alertType":"disk-full","severity":2,"message":"Disk is 97% full"}

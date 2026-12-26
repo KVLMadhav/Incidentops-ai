@@ -1,0 +1,44 @@
+name: incidentops-mini
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: incidentops
+      POSTGRES_USER: incidentops
+      # Learning project only. The database port is not published, so just the other containers can reach it.
+      POSTGRES_PASSWORD: incidentops
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./experiments:/experiments:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentops -d incidentops"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/incidentops
+      DB_USER: incidentops
+      DB_PASSWORD: incidentops
+    ports:
+      # 8081 on your machine, because the full IncidentOps AI repo already uses 8080.
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Not started by "up". Run it on demand with: docker compose run --rm storm-demo
+  storm-demo:
+    image: eclipse-temurin:21-jdk
+    profiles: ["demo"]
+    volumes:
+      - ./demo:/demo:ro
+    command: ["java", "/demo/StormDemo.java", "http://app:8080"]
+    depends_on:
+      - app
+
+volumes:
+  db-data:
