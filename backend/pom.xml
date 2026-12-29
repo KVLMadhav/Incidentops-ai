@@ -4,6 +4,12 @@
   <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version><relativePath/></parent>
   <groupId>com.incidentops</groupId><artifactId>incident-ops</artifactId><version>0.1.0</version>
   <name>Incident Ops</name><description>Incident lifecycle, reliable Kafka delivery, Redis caching and SLA operations</description>
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
   <properties><java.version>21</java.version><argLine>-Xmx512m -javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine></properties>
   <dependencies>
     <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>2.8.14</version></dependency>

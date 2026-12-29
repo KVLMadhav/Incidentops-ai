@@ -103,3 +103,8 @@ GitHub Actions passed on `main` for the backend build, unit and integration test
 ## Project history
 
 The work landed in seven stages, each with its own documentation: security and catalog; incident lifecycle; reliable delivery and caching; SLA and notifications; knowledge and AI; React routes and quality gates; verification and handover ([verification and handover report](docs/reports/verification-and-handover.md), [beginner guides](docs/guides/beginner-guides.md)). Flyway migrations are append-only; numbering gaps (V7, V8) belong to features outside this edition. Older evidence is archived in [docs/history](docs/history).
+
+## License
+
+Copyright 2026 KVL Madhav. Licensed under the [Apache License 2.0](LICENSE).
+Third-party dependencies keep their own licenses.
